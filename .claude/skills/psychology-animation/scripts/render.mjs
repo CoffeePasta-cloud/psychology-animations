@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Render a project folder (scenes.js [+ voice.wav + mouth.json]) to MP4, frame-exact.
+// Render a project folder (scenes.js [+ voice.wav]) to MP4, frame-exact.
 // Usage: node render.mjs <projectDir> [--fps 30] [--out video.mp4] [--duration 5]
 import { createRequire } from 'module';
 import { spawn } from 'child_process';
@@ -18,14 +18,12 @@ const req = createRequire(path.join(process.cwd(), 'noop.js'));
 const url = (p) => pathToFileURL(p).href;
 const { chromium } = req('playwright');
 
-const mouthPath = path.join(proj, 'mouth.json');
 const html = fs.readFileSync(path.join(here, '../assets/template.html'), 'utf8')
   .replace('{{GSAP}}', url(req.resolve('gsap/dist/gsap.min.js')))
   .replace('{{FONT_ANTON}}', url(req.resolve('@fontsource/anton/files/anton-latin-400-normal.woff2')))
   .replace('{{FONT_ARCHIVO}}', url(req.resolve('@fontsource/archivo-black/files/archivo-black-latin-400-normal.woff2')))
   .replace('{{ENGINE}}', url(path.join(here, '../assets/engine.js')))
-  .replace('{{SCENES}}', url(path.join(proj, 'scenes.js')))
-  .replace('{{MOUTH_ENV}}', fs.existsSync(mouthPath) ? fs.readFileSync(mouthPath, 'utf8') : 'null');
+  .replace('{{SCENES}}', url(path.join(proj, 'scenes.js')));
 const page_ = path.join(proj, 'index.html');
 fs.writeFileSync(page_, html);
 

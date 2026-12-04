@@ -1,32 +1,31 @@
-// 5-second test: slide transition (random direction) + a hard cut. Every scene <= 6 s.
-const env = window.MOUTH_ENV;               // lip-sync envelope from tts.py (or null)
+// 5-second test. The stickman never talks: a narrator speaks, the character reacts with expressions.
+// Something changes every 1–4 s (pose, expression, text appearing). Long, quad-eased camera slide with motion blur.
 const { POSES } = PA;
 
-// Scene 1 — huge tone-on-tone word BEHIND the character
-PA.scene(2.0, {}, (c) => {
-  c.bigText(c.bg, 'OVERTHINK', { mode: 'behind', color: 'ghost', size: 440 });
-  const man = c.stickman(c.mid, { x: 960, y: 1000, scale: 1.4 });
-  c.tl.to(man, { ...POSES.explain, duration: 0.6, ease: 'sine.inOut' }, c.t0 + 0.2);
-  c.tl.to(man, { bob: -6, duration: 0.9, ease: 'sine.inOut', yoyo: true, repeat: 1 }, c.t0);
-  c.talk(man, 0, 2.0, env);
+// Scene 1 — "Hey! Your brain is not your enemy!"
+PA.scene(2.3, {}, (c) => {
+  const word = c.bigText(c.bg, 'ENEMY?', { mode: 'behind', color: 'ghost', size: 460 });
+  const man = c.stickman(c.mid, { x: 960, y: 1010, scale: 1.4, expr: 'happy' });
+  c.idle(man);
+  c.tl.to(man, { ...POSES.wave, duration: 0.35, ease: 'back.out(2)' }, c.t0 + 0.05);   // "Hey!"
+  c.tl.to(man, { lEl: 60, duration: 0.18, ease: 'sine.inOut', yoyo: true, repeat: 3 }, c.t0 + 0.4);
+  c.textIn(word, 1.0, 'slam');                                                      // "...enemy!"
+  c.expr(man, 'surprised', 1.0);
+  c.tl.to(man, { ...POSES.shrug, duration: 0.4, ease: 'sine.inOut' }, c.t0 + 1.1);
 });
 
-// Scene 2 — slide in (random direction, sine in/out + motion blur); word rotated 90°
-PA.scene(1.3, { transition: 'slide' }, (c) => {
-  c.bigText(c.bg, 'ENEMY?', { mode: 'side', color: 'cream', x: 250, size: 300 });
-  const man = c.stickman(c.mid, { x: 1150, y: 990, scale: 1.4, ...POSES.think });
-  c.tl.fromTo(man, { headTilt: 0 }, { headTilt: 14, duration: 0.8, ease: 'sine.inOut' }, c.t0 + 0.3);
-  c.talk(man, 0, 1.3, env);
+// Scene 2 — "It's just trying to protect you!"  (slides in from far away, random direction)
+PA.scene(2.7, { transition: 'slide' }, (c) => {
+  const side = c.bigText(c.bg, 'PROTECT', { mode: 'side', color: 'cream', x: 230, size: 280 });
+  const top  = c.bigText(c.fg, 'YOU', { mode: 'free', color: 'deep', x: 1560, y: 300, size: 260, rot: 8 });
+  const man = c.stickman(c.mid, { x: 1000, y: 1010, scale: 1.4, expr: 'unsure', ...POSES.think });
+  c.idle(man);
+  c.textIn(side, 0.3, 'rise');
+  c.expr(man, 'grin', 0.6);
+  c.tl.to(man, { ...POSES.hips, headTilt: 0, duration: 0.45, ease: 'back.out(1.6)' }, c.t0 + 0.6);
+  c.textIn(top, 1.2, 'pop');
+  c.tl.to(man, { ...POSES.cheer, duration: 0.4, ease: 'back.out(2)' }, c.t0 + 1.6);
+  c.expr(man, 'laugh', 1.6);
 });
 
-// Scene 3 — HARD CUT; outlined word at the top, two characters
-PA.scene(1.7, { transition: 'cut' }, (c) => {
-  c.bigText(c.bg, 'IT PROTECTS YOU', { mode: 'top', color: 'navy', size: 160, y: 160 });
-  const sage = c.stickman(c.mid, { x: 720, y: 1010, scale: 1.4, ...POSES.stand });
-  const kid  = c.stickman(c.mid, { x: 1250, y: 1010, scale: 1.0, ...POSES.sad, color: '#4A576B' });
-  c.tl.to(sage, { lSh: 55, lEl: 40, lean: -4, duration: 0.5, ease: 'sine.out' }, c.t0 + 0.1);
-  c.tl.to(kid, { lean: 0, headTilt: 0, duration: 0.6, ease: 'sine.inOut' }, c.t0 + 0.5);
-  c.talk(sage, 0, 1.7, env);
-});
-
-window.TOTAL = PA.build({ seed: 11, slide: 0.7 });
+window.TOTAL = PA.build({ seed: 5, slide: 1.2, distance: 2.6, ease: 'power1.inOut' });

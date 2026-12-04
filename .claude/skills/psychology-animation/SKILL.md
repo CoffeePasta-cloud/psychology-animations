@@ -10,12 +10,16 @@ Pipeline: **script.txt → `tts.py` (Chatterbox) → `scenes.js` (GSAP + inline 
 ## Style rules (always)
 - **Format:** 16:9, 1920×1080, 30 fps, H.264 + AAC.
 - **Background:** plain Claude orange `#D97757`. Nothing else in the background except huge text.
-- **Stickman:** `#3E4A5C` (dark gray with a hint of navy, never near-black). Thick like the green EXIT-sign pictogram: torso 88 px, legs 46 px, **arms 36 px** (slimmer than legs), round caps. Arms attach at the torso edges and cut a thin knockout gap into the torso, so they stay readable even in the idle pose. **Head detached**, with a clear 22 px gap above the torso.
-- **Face: no eyes, only a white mouth.** The stickman **never talks** (no lip-sync); the voice is an off-screen narrator. The character reacts by **changing expression**: `c.expr(man, 'grin', at)`. Expressions are `neutral, happy, grin, laugh, sad, worried, surprised, shocked, unsure`. Pair each one with a pose change.
+- **Stickman:** `#3E4A5C` (dark gray with a hint of navy, never near-black). Thick, rounded pictogram style: torso, arms and legs are all the **same thickness (40 px)** with round caps. The **torso is drawn in front**, with arms and legs behind it. **Head detached** with a small 10 px gap above the torso.
+- **Face: no eyes, only a white mouth.** The stickman **never talks** (no lip-sync); the voice is an off-screen narrator. The character reacts by **changing expression**: `c.expr(man, 'grin', at)`.
+  - Closed mouths are a **curved white line**: `neutral, happy, sad, worried, unsure`.
+  - `surprised` and `shocked` are a **perfect oval**.
+  - `grin` and `laugh` are an open D-shaped smile.
+  - Pair each expression change with a pose change.
 - Characters are big: `scale ≈ 1.3–1.5` (~65% of frame height) for the main one; 0.8–1.0 for secondary ones (a variant color like `#4A576B` is fine).
 - **Pacing:** there's no maximum scene length, but **something must change every 2–4 s**: a pose, an expression, text appearing, a prop, or a cut. Never leave a still frame longer than 4 s. `c.idle(man)` adds constant breathing motion.
 - **Transitions:**
-  - **Camera slide** (default): the next scene is placed **far away** (`distance` 2.6 screens) in a *random* direction (8 directions, seeded). It uses **quad in/out** easing (`power1.inOut`: slow start, steady middle, slow end) over about 1.2 s, with **directional motion blur** that follows the camera speed.
+  - **Camera slide** (default): the next scene is placed **far away** (`distance` 2.6 screens) in a *random* direction (8 directions, seeded). It uses `power3.inOut` easing over about 1.5 s: it starts very slow, speeds up, then slows down to a very slow stop. **Heavy directional motion blur** (up to 140 px) follows the camera speed.
   - **Hard cut** (`{transition:'cut'}`): use it when it's punchier, e.g. a punchline, a contrast, a sudden thought, or after two slides in a row.
 - **No subtitles at the bottom. Ever.**
 - **Huge text, be creative.** Vary it every scene with `c.bigText(layer, str, opts)`, then animate it in with `c.textIn(node, at, 'pop'|'slam'|'rise'|'fade')`:
@@ -27,10 +31,10 @@ Pipeline: **script.txt → `tts.py` (Chatterbox) → `scenes.js` (GSAP + inline 
 
 ## Voice (Chatterbox, energetic happy-go-lucky narrator)
 `scripts/tts.py <projectDir>` reads `script.txt` (one narration line per row) and writes `voice.wav` and `timings.json` (start and end of each line; size the scenes and time reactions with these).
-- Delivery: `exaggeration 0.8` (expressive), `cfg 0.5`, `temperature 0.85`.
-- Post chain (ffmpeg): pitch +1 semitone, tempo ×1.06, mud cut, +3 dB presence at 3 kHz, de-ess, sparkle shelf, punchy compression, no reverb, loudnorm −16 LUFS.
+- Delivery: `exaggeration 0.8` (expressive), `cfg 0.3` (keeps the pace from running too fast; about 210 words per minute), `temperature 0.85`.
+- Post chain (ffmpeg): trims only leading and trailing silence (natural pauses stay), pitch +1 semitone, tempo ×0.95, mud cut, +3 dB presence at 3 kHz, de-ess, sparkle shelf, punchy compression, no reverb, loudnorm −16 LUFS.
 - Write lines upbeat and conversational, with exclamation marks ("Hey! Here's the thing!"). For a specific voice timbre, pass `--ref voice.wav` (a 5–15 s clip of an upbeat male voice you have rights to).
-- Options: `--pitch 1 --tempo 1.06 --pause 0.25 --lead 0.1 --exaggeration 0.8 --seed 42`.
+- Options: `--pitch 1 --tempo 0.95 --cfg 0.3 --pause 0.45 --lead 0.1 --exaggeration 0.8 --seed 42`.
 
 ## Setup (once)
 ```bash
@@ -60,12 +64,12 @@ PA.scene(3.5, { transition: 'slide' /* or 'cut' */, dir: [1,0] /* optional; rand
   c.expr(man, 'shocked', 1.0);                       // react (with a small head pop)
   c.tl.to(man, { ...POSES.shrug, duration: 0.4, ease: 'sine.inOut' }, c.t0 + 2.6);   // change at ~2.6 s
 });
-window.TOTAL = PA.build({ seed: 11, slide: 1.2, distance: 2.6, ease: 'power1.inOut' });
+window.TOTAL = PA.build({ seed: 11, slide: 1.5, distance: 2.6, ease: 'power3.inOut' });
 ```
 Rig state (all tweenable with GSAP) is `x, y` (feet), `scale, lean, headTilt, facing (-1..1, shifts the mouth), lSh, lEl, rSh, rEl, lHip, lKnee, rHip, rKnee, bob, smile (-1..1), open (0..1), mouthW, opacity`. Angles are in degrees, with 0 hanging straight down.
 
-- **Walking:** tween `x` while yoyo-ing between `POSES.walkA` and `POSES.walkB`.
-- **Props** (chairs, arrows, hearts, thought bubbles): draw inline SVG with `PA.el(tag, attrs, c.mid)` in navy, cream or deep, in the same thick rounded style.
+- **Walking:** `c.walk(man, toX, at, dur)` moves the character with a walk cycle and settles into a standing pose. Use `facing` (-1 to 1) to make characters look at each other.
+- **Props** (lightbulbs, clocks, doors, tables, hearts, arrows): draw inline SVG with `PA.el(tag, attrs, c.mid)` in navy, cream, sand or deep, in the same thick rounded style. `videos/iq-vs-eq/part1-2/scenes.js` has examples of all of these, built with `PA.el`.
 
 Timeline rules: animate only through `c.tl` at absolute times (`c.t0 + …`) so rendering is frame-exact. Never use `setTimeout` or `requestAnimationFrame`. To preview live, open the generated `index.html?play` in a browser.
 

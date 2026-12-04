@@ -159,6 +159,15 @@
     tl.to(man, { bob: -10, duration: dur / 2, ease: 'sine.out', yoyo: true, repeat: 1 }, at);
   }
 
+  // Walk from the current x to toX: legs/arms alternate walkA/walkB, then settle to stand.
+  function walk(tl, man, toX, at, dur, stepT = 0.3) {
+    tl.to(man, { x: toX, duration: dur, ease: 'none' }, at);
+    const n = Math.max(1, Math.round(dur / stepT)), st = dur / n;
+    for (let i = 0; i < n; i++) tl.to(man, { ...(i % 2 ? POSES.walkB : POSES.walkA), duration: st, ease: 'sine.inOut' }, at + i * st);
+    const { lHip, lKnee, rHip, rKnee, lSh, lEl, rSh, rEl } = POSES.stand;
+    tl.to(man, { lHip, lKnee, rHip, rKnee, lSh, lEl, rSh, rEl, duration: 0.25, ease: 'sine.out' }, at + dur);
+  }
+
   // Idle life: gentle breathing bob for the whole scene.
   function idle(tl, man, at, dur, amp = 6, period = 1.6) {
     const n = Math.max(1, Math.round(dur / period));
@@ -212,6 +221,7 @@
         stickman: (p, opt) => rig(stickman(p, opt)),
         bigText,
         expr: (man, name, at, d) => expr(master, man, name, t + at, d),
+        walk: (man, toX, at, d, stepT) => walk(master, man, toX, t + at, d, stepT),
         idle: (man, at = 0, d = sc.duration, amp, period) => idle(master, man, t + at, d, amp, period),
         // pop/slam text in at a local time
         textIn: (node, at, kind = 'pop') => {

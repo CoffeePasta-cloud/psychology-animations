@@ -2,7 +2,7 @@
 """Chatterbox TTS -> energetic, happy-go-lucky narrator voice.
 
 Usage:
-  python tts.py <projectDir> [--ref wise_man.wav] [--pause 0.35] [--pitch -3]
+  python tts.py <projectDir> [--ref upbeat_voice.wav] [--pause 0.25] [--pitch 1] [--tempo 1.06]
 
 Reads   <projectDir>/script.txt   (one narration line per row; one line ~ one scene)
 Writes  <projectDir>/voice.wav    (final processed narration, 48 kHz)
@@ -17,9 +17,9 @@ ap.add_argument('proj')
 ap.add_argument('--ref', default=None, help='reference clip of a bright, upbeat male voice (5-15 s) for cloning')
 ap.add_argument('--pause', type=float, default=0.25, help='silence between lines (s)')
 ap.add_argument('--pitch', type=float, default=1.0, help='semitones to shift (positive = brighter/younger)')
-ap.add_argument('--tempo', type=float, default=1.06, help='>1 = faster, peppier delivery')
+ap.add_argument('--tempo', type=float, default=0.95, help='>1 = faster delivery (exaggeration already speeds it up)')
 ap.add_argument('--exaggeration', type=float, default=0.8)
-ap.add_argument('--cfg', type=float, default=0.5)
+ap.add_argument('--cfg', type=float, default=0.3)
 ap.add_argument('--temperature', type=float, default=0.85)
 ap.add_argument('--seed', type=int, default=42)
 ap.add_argument('--lead', type=float, default=0.1, help='silence before the first line (s)')
@@ -47,7 +47,9 @@ for i, line in enumerate(lines):
 # slightly brighter pitch + faster tempo, clean presence/air, punchy compression, no reverb
 r = 2 ** (a.pitch / 12)
 chain = ','.join([
-    'silenceremove=start_periods=1:start_threshold=-50dB:stop_periods=-1:stop_threshold=-50dB:stop_duration=0.2',
+    # trim only leading/trailing silence; keep the natural pauses inside a line
+    'silenceremove=start_periods=1:start_threshold=-50dB', 'areverse',
+    'silenceremove=start_periods=1:start_threshold=-50dB', 'areverse',
     f'asetrate={model.sr}*{r:.5f}', f'aresample={model.sr}', f'atempo={(1 / r) * a.tempo:.5f}',
     'highpass=f=80', 'equalizer=f=250:t=q:w=1.0:g=-2',            # less mud
     'equalizer=f=3000:t=q:w=1.0:g=3',                            # presence = energy, clarity

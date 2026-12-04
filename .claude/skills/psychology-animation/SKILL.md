@@ -1,6 +1,6 @@
 ---
 name: psychology-animation
-description: Make 2D stickman explainer animations for psychology YouTube videos (16:9, 1920x1080, Claude-orange background, thick navy-gray exit-sign stickmen with a detached head and a white mouth only, energetic Chatterbox narrator, GSAP + inline SVG, long quad-eased camera slides or hard cuts with motion blur, huge creative typography). Use when asked for a psychology video, explainer animation, stickman animation, or a scene/cut for this channel.
+description: Make 2D stickman explainer animations for psychology YouTube videos (16:9, 1920x1080, Claude-orange background, thick navy-gray exit-sign stickmen with a detached head and a white mouth only, energetic Chatterbox narrator, GSAP + inline SVG, long eased camera slides or hard cuts with motion blur, huge creative typography). Use when asked for a psychology video, explainer animation, stickman animation, or a scene/cut for this channel.
 ---
 
 # Psychology stickman animation

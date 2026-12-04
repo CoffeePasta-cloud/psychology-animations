@@ -9,12 +9,11 @@
     bg: '#D97757',          // Claude orange
     ink: '#3E4A5C',         // stickman: dark gray with a hint of navy blue
     mouth: '#FFFFFF',       // white mouth (the only facial feature)
-    arm: 36,                // arm thickness
-    leg: 46,                // leg thickness
-    torso: 88,              // torso thickness (exit-sign style, thick)
+    arm: 40,                // arm thickness
+    leg: 40,                // leg thickness
+    torso: 40,              // torso: same thickness as the limbs
     headR: 58,
-    headGap: 22,            // clear gap between head and body (head is detached)
-    armGap: 9,              // knockout gap that separates arms from the torso (keeps arms readable at idle)
+    headGap: 10,            // small gap between head and body (head is detached)
   };
   // Text palettes that read well on the orange background.
   const TEXT_COLORS = {
@@ -59,7 +58,7 @@
     grin:      { smile: 1,    open: 0.55, mouthW: 1.2 },
     laugh:     { smile: 1,    open: 1,    mouthW: 1.15 },
     sad:       { smile: -0.9, open: 0,    mouthW: 0.95 },
-    worried:   { smile: -0.5, open: 0.25, mouthW: 0.75 },
+    worried:   { smile: -0.5, open: 0,    mouthW: 0.75 },
     surprised: { smile: 0,    open: 1,    mouthW: 0.8 },
     shocked:   { smile: -0.3, open: 1,    mouthW: 0.85 },
     unsure:    { smile: -0.2, open: 0,    mouthW: 0.7 },
@@ -78,20 +77,17 @@
     const id = 'man' + uid++;
     const g = el('g', {}, parent);
 
-    // knockout mask: arms cut a thin gap into the torso so they stay visible even hanging down
-    const mask = el('mask', { id: id + 'm', maskUnits: 'userSpaceOnUse', x: -600, y: -900, width: 1200, height: 1400 }, defs);
-    el('rect', { x: -600, y: -900, width: 1200, height: 1400, fill: '#fff' }, mask);
-    const halo = { stroke: '#000', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none', 'stroke-width': STYLE.arm + STYLE.armGap * 2 };
-    const haloL = el('path', halo, mask), haloR = el('path', halo, mask);
-
     const cap = { stroke: color, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' };
-    const mk = (w, p = g) => el('path', Object.assign({}, cap, { 'stroke-width': w }), p);
-    const body = el('g', { mask: `url(#${id}m)` }, g);
-    const legL = mk(STYLE.leg, body), legR = mk(STYLE.leg, body);
-    const torso = mk(STYLE.torso, body);
+    const mk = (w) => el('path', Object.assign({}, cap, { 'stroke-width': w }), g);
+    // z-order: limbs behind, torso in front, then head + mouth
+    const legL = mk(STYLE.leg), legR = mk(STYLE.leg);
     const armL = mk(STYLE.arm), armR = mk(STYLE.arm);
+    const torso = mk(STYLE.torso);
     const head = el('circle', { r: STYLE.headR, fill: color }, g);
-    const mouth = el('path', { fill: STYLE.mouth }, g);
+    const face = el('g', {}, g);
+    const mouthLine = el('path', { fill: 'none', stroke: STYLE.mouth, 'stroke-width': 9, 'stroke-linecap': 'round' }, face);
+    const mouthOval = el('ellipse', { fill: STYLE.mouth }, face);
+    const mouthGrin = el('path', { fill: STYLE.mouth }, face);
 
     const L = { torso: 150, up: 90, fore: 84, thigh: 108, shin: 104 };
     const rad = (d) => (d * Math.PI) / 180;
@@ -101,32 +97,33 @@
     function render() {
       const hip = [0, 0];
       const neck = step(hip, 180 + s.lean, L.torso);
-      const sh = step(hip, 180 + s.lean, L.torso - 8);
-      const side = STYLE.torso / 2 - STYLE.arm / 2;               // shoulders sit on the torso's edges
-      const shL = step(sh, 90 + s.lean, side), shR = step(sh, -90 + s.lean, side);
-      const lE = step(shL, s.lSh + s.lean, L.up), lH = step(lE, s.lSh + s.lEl + s.lean, L.fore);
-      const rE = step(shR, s.rSh + s.lean, L.up), rH = step(rE, s.rSh + s.rEl + s.lean, L.fore);
+      const sh = step(hip, 180 + s.lean, L.torso - 6);
+      const lE = step(sh, s.lSh + s.lean, L.up), lH = step(lE, s.lSh + s.lEl + s.lean, L.fore);
+      const rE = step(sh, s.rSh + s.lean, L.up), rH = step(rE, s.rSh + s.rEl + s.lean, L.fore);
       const lK = step(hip, s.lHip, L.thigh), lF = step(lK, s.lHip + s.lKnee, L.shin);
       const rK = step(hip, s.rHip, L.thigh), rF = step(rK, s.rHip + s.rKnee, L.shin);
-      // head floats above the torso's rounded top with a visible gap
+      // head floats above the torso's rounded top with a small gap
       const hc = step(neck, 180 + s.lean + s.headTilt * 0.3, STYLE.torso / 2 + STYLE.headGap + STYLE.headR);
       torso.setAttribute('d', P(hip, neck));
-      const dl = P(shL, lE, lH), dr = P(shR, rE, rH);
-      armL.setAttribute('d', dl); armR.setAttribute('d', dr);
-      // halo skips the shoulder joint so no ring shows where the arm meets the torso
-      const mid = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
-      haloL.setAttribute('d', P(mid(shL, lE, 0.55), lE, lH)); haloR.setAttribute('d', P(mid(shR, rE, 0.55), rE, rH));
+      armL.setAttribute('d', P(sh, lE, lH)); armR.setAttribute('d', P(sh, rE, rH));
       legL.setAttribute('d', P(hip, lK, lF)); legR.setAttribute('d', P(hip, rK, rF));
       head.setAttribute('cx', hc[0]); head.setAttribute('cy', hc[1]);
 
-      // mouth: closed shape between two quadratic curves
-      const w = 26 * s.mouthW, sm = s.smile, op = Math.max(0, Math.min(1, s.open));
-      const c = -sm * 10;                                       // corners up for smile, down for frown
-      const yt = sm * 4 - 3 - op * 14;                         // upper lip control
-      const yb = yt + 7 + op * 40 + Math.max(sm, 0) * 18;      // lower lip control
-      const cx = hc[0] + s.facing * 20, cy = hc[1] + 16;
-      mouth.setAttribute('d', `M${cx - w} ${cy + c} Q${cx} ${cy + yt} ${cx + w} ${cy + c} Q${cx} ${cy + yb} ${cx - w} ${cy + c}Z`);
-      mouth.setAttribute('transform', `rotate(${s.headTilt} ${hc[0]} ${hc[1]})`);
+      // mouth: closed = curved line; open + smiling = grin (D shape); open otherwise = perfect oval
+      const w = 24 * s.mouthW, sm = s.smile, op = Math.max(0, Math.min(1, s.open));
+      const cx = hc[0] + s.facing * 20, cy = hc[1] + 18;
+      const lineA = 1 - Math.min(1, Math.max(0, (op - 0.08) / 0.15));   // crossfade line -> open shape
+      const grinK = Math.min(1, Math.max(0, sm * 3));                       // how much the open mouth is a grin
+      mouthLine.setAttribute('d', `M${cx - w} ${cy - sm * 7} Q${cx} ${cy + sm * 22} ${cx + w} ${cy - sm * 7}`);
+      mouthLine.setAttribute('opacity', lineA);
+      const ry = 6 + op * 18, rx = w * (0.55 + 0.25 * op);
+      mouthOval.setAttribute('cx', cx); mouthOval.setAttribute('cy', cy + 4);
+      mouthOval.setAttribute('rx', rx); mouthOval.setAttribute('ry', ry);
+      mouthOval.setAttribute('opacity', (1 - lineA) * (1 - grinK));
+      const gw = w * 1.05, gh = 10 + op * 22;
+      mouthGrin.setAttribute('d', `M${cx - gw} ${cy - 4} Q${cx} ${cy + 2} ${cx + gw} ${cy - 4} A${gw} ${gh} 0 0 1 ${cx - gw} ${cy - 4}Z`);
+      mouthGrin.setAttribute('opacity', (1 - lineA) * grinK);
+      face.setAttribute('transform', `rotate(${s.headTilt} ${hc[0]} ${hc[1]})`);
 
       const footY = L.thigh + L.shin;
       g.setAttribute('transform', `translate(${s.x} ${s.y - footY * s.scale + s.bob}) scale(${s.scale})`);
@@ -147,7 +144,7 @@
     think:   { lSh: 30, lEl: 150, rSh: -35, rEl: -100, headTilt: 10 },
     point:   { lSh: 95, lEl: 0, rSh: -20, rEl: 4, lean: -4 },
     sad:     { lSh: 10, lEl: 0, rSh: -10, rEl: 0, lean: 10, headTilt: 16 },
-    cheer:   { lSh: 155, lEl: 15, rSh: -155, rEl: -15 },
+    cheer:   { lSh: 145, lEl: 20, rSh: -145, rEl: -20 },
     wave:    { lSh: 140, lEl: 30, rSh: -20, rEl: 4 },
     sit:     { lHip: 90, lKnee: -90, rHip: 80, rKnee: -80 },
     walkA:   { lHip: 28, lKnee: -10, rHip: -26, rKnee: -30, lSh: -22, rSh: 22, lEl: 20, rEl: 20 },
@@ -205,9 +202,9 @@
 
   function build(o = {}) {
     seed = o.seed || 7;
-    const SLIDE = o.slide || 1.2;          // seconds for a camera slide
+    const SLIDE = o.slide || 1.5;          // seconds for a camera slide
     const DIST = o.distance || 2.6;        // how far the camera travels (in screen widths/heights)
-    const EASE = o.ease || 'power1.inOut'; // quad in/out: slow start, steady middle, slow end
+    const EASE = o.ease || 'power3.inOut'; // very slow start, accelerating, then decelerating to a very slow stop
     let t = 0;
     scenes.forEach((sc, i) => {
       const ctx = {
@@ -245,13 +242,14 @@
           master.set(prev.root, { attr: { opacity: 0 } }, s0 + SLIDE);
           // camera speed for motion blur = derivative of the ease
           const ease = gsap.parseEase(EASE);
+          let peak = 0; for (let j = 0; j < 200; j++) peak = Math.max(peak, (ease((j + 1) / 200) - ease(j / 200)) * 200);
           const bp = { u: 0 };
           master.fromTo(bp, { u: 0 }, {
             u: 1, duration: SLIDE, ease: 'none', immediateRender: false,
             onUpdate() {
               const h = 0.01, u = bp.u;
               const v = (ease(Math.min(1, u + h)) - ease(Math.max(0, u - h))) / (Math.min(1, u + h) - Math.max(0, u - h));
-              const k = v / 2; // peak speed of power1.inOut is 2
+              const k = v / peak; // 0..1 of peak camera speed
               cam.vx = Math.abs(d[0]) * k; cam.vy = Math.abs(d[1]) * k;
             },
             onComplete() { cam.vx = cam.vy = 0; }, onReverseComplete() { cam.vx = cam.vy = 0; },
@@ -267,7 +265,7 @@
 
   function draw() {
     rigs.forEach((m) => m.render());
-    const maxBlur = 70; // px at peak camera speed
+    const maxBlur = 140; // px at peak camera speed (strong drag)
     const bx = cam.vx * maxBlur, by = cam.vy * maxBlur;
     if (bx + by > 0.5) { blurNode.setAttribute('stdDeviation', `${bx.toFixed(1)} ${by.toFixed(1)}`); camera.setAttribute('filter', 'url(#mblur)'); }
     else camera.removeAttribute('filter');

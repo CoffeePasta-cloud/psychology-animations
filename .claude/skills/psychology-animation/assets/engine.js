@@ -159,11 +159,17 @@
     tl.to(man, { bob: -10, duration: dur / 2, ease: 'sine.out', yoyo: true, repeat: 1 }, at);
   }
 
-  // Walk from the current x to toX: legs/arms alternate walkA/walkB, then settle to stand.
+  // Walk from the current x to toX: the character turns to face the way it walks (facing -1/1,
+  // walk poses mirrored for leftward walks, so nobody moonwalks), alternates walkA/walkB, then settles.
   function walk(tl, man, toX, at, dur, stepT = 0.3) {
+    const fromX = man._planX ?? man.x;
+    const dir = toX >= fromX ? 1 : -1;
+    man._planX = toX;
+    const mirror = (p) => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, v * dir]));
+    tl.to(man, { facing: dir, duration: 0.15, ease: 'sine.out' }, at);
     tl.to(man, { x: toX, duration: dur, ease: 'none' }, at);
     const n = Math.max(1, Math.round(dur / stepT)), st = dur / n;
-    for (let i = 0; i < n; i++) tl.to(man, { ...(i % 2 ? POSES.walkB : POSES.walkA), duration: st, ease: 'sine.inOut' }, at + i * st);
+    for (let i = 0; i < n; i++) tl.to(man, { ...mirror(i % 2 ? POSES.walkB : POSES.walkA), duration: st, ease: 'sine.inOut' }, at + i * st);
     const { lHip, lKnee, rHip, rKnee, lSh, lEl, rSh, rEl } = POSES.stand;
     tl.to(man, { lHip, lKnee, rHip, rKnee, lSh, lEl, rSh, rEl, duration: 0.25, ease: 'sine.out' }, at + dur);
   }
@@ -203,9 +209,11 @@
   function scene(duration, opts, build) {
     const root = el('g', { opacity: scenes.length ? 0 : 1 }, camera);
     const bg = el('g', {}, root), mid = el('g', {}, root), fg = el('g', {}, root);
-    scenes.push({ duration, opts: opts || {}, build, root, bg, mid, fg });
+    scenes.push({ duration, opts: opts || {}, build, root, bg, mid, fg, firstLine: pendingLine });
+    pendingLine = null;
   }
 
+  let pendingLine = null; // set by lines(), read by the next scene()
   const cam = { vx: 0, vy: 0 };
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
 
@@ -269,6 +277,9 @@
       }
       t += sc.duration;
     });
+    // scene changes, for respace.mjs (stretches the narration gaps so each scene holds HOLD s before it changes)
+    window.BREAKS = scenes.slice(1).map((sc) => ({ line: sc.firstLine, kind: sc.opts.transition || 'slide' }));
+    window.SLIDE = SLIDE;
     master.eventCallback('onUpdate', draw);
     master.set({}, {}, t); // pad to exact total length
     return t;
@@ -291,8 +302,10 @@
     const k = sub ? Math.max(0, L.text.indexOf(sub)) / L.text.length : 0;
     return L.start + k * (L.end - L.start) + off;
   }
-  // Duration of a scene that covers narration lines i..j (inclusive). Scenes cut 0.2 s before their first line.
-  function lines(i, j = i, tail = 1.2) {
+  // Duration of a scene that covers narration lines i..j (inclusive). Scenes cut 0.2 s before their first line;
+  // the last scene holds `tail` s after the narration ends.
+  function lines(i, j = i, tail = 1.6) {
+    pendingLine = i;
     const b = (n) => (n === 0 ? 0 : TIMINGS[n].start - 0.2);
     const e = j + 1 < TIMINGS.length ? b(j + 1) : TIMINGS[j].end + tail;
     return e - b(i);

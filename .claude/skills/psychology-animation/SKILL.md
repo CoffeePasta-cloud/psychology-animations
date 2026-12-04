@@ -17,6 +17,7 @@ Pipeline: **script.txt → `tts.py` (Chatterbox) → `scenes.js` (GSAP + inline 
   - `grin` and `laugh` are an open D-shaped smile.
   - Pair each expression change with a pose change.
 - Characters are big: `scale ≈ 1.3–1.5` (~65% of frame height) for the main one; 0.8–1.0 for secondary ones (a variant color like `#4A576B` is fine).
+- **Hold before every scene change:** each scene stays still on screen for **1.5 s** after its narration ends before the cut or slide starts. `respace.mjs` builds this into the narration gaps (cut: 1.7 s, slide: 2.45 s).
 - **Pacing:** there's no maximum scene length, but **something must change every 2–4 s**: a pose, an expression, text appearing, a prop, or a cut. Never leave a still frame longer than 4 s. `c.idle(man)` adds constant breathing motion.
 - **Transitions:**
   - **Camera slide** (default): the next scene is placed **far away** (`distance` 2.6 screens) in a *random* direction (8 directions, seeded). It uses `power3.inOut` easing over about 1.5 s: it starts very slow, speeds up, then slows down to a very slow stop. **Heavy directional motion blur** (up to 140 px) follows the camera speed.
@@ -48,9 +49,10 @@ Chatterbox runs on CPU (about 30 s per short line) — GPU/MPS used automaticall
 1. Create `videos/<name>/script.txt` (narration lines).
 2. `.venv/bin/python .claude/skills/psychology-animation/scripts/tts.py videos/<name>`
 3. Write `videos/<name>/scenes.js`. Size each scene to its narration lines with `PA.lines(i, j)` and place actions on spoken words with `c.at(line, 'word')`. `videos/iq-vs-eq/part3-11/scenes.js` is the reference; `examples/test-5s/scenes.js` is the minimal version.
-4. `node .claude/skills/psychology-animation/scripts/preview.mjs videos/<name>` writes `preview.png`, one frame per narration line, in a few seconds. Fix overlaps and clipped text, then preview again.
-5. `node .claude/skills/psychology-animation/scripts/render.mjs videos/<name> --out videos/<name>/video.mp4` (about 2 s of render time per second of video).
-6. Long videos can be made in parts (each with its own `script.txt`) and joined with ffmpeg's concat demuxer; each part's first scene acts as a hard cut.
+4. `node .claude/skills/psychology-animation/scripts/respace.mjs videos/<name>` stretches the silence at every scene change so each scene holds 1.5 s before it changes (`--hold 1.5`). It rewrites `voice.wav` and `timings.json` in place; run it again whenever you add, merge or retime scenes.
+5. `node .claude/skills/psychology-animation/scripts/preview.mjs videos/<name>` writes `preview.png`, one frame per narration line, in a few seconds. Fix overlaps and clipped text, then preview again.
+6. `node .claude/skills/psychology-animation/scripts/render.mjs videos/<name> --out videos/<name>/video.mp4` (about 2 s of render time per second of video).
+7. Long videos can be made in parts (each with its own `script.txt`) and joined with ffmpeg's concat demuxer; each part's first scene acts as a hard cut.
 
 ## scenes.js API
 ```js
@@ -68,13 +70,13 @@ PA.scene(3.5, { transition: 'slide' /* or 'cut' */, dir: [1,0] /* optional; rand
 window.TOTAL = PA.build({ seed: 11, slide: 1.5, distance: 2.6, ease: 'power3.inOut' });
 ```
 Narration timing (from `timings.json`, injected as `window.TIMINGS`):
-- `PA.lines(i, j)` returns the duration of a scene covering narration lines `i` to `j`. Scenes cut 0.2 s before their first line, and the last scene gets 1.2 s of tail.
+- `PA.lines(i, j)` returns the duration of a scene covering narration lines `i` to `j`. Scenes cut 0.2 s before their first line, and the last scene gets 1.6 s of tail. **Size every scene with `PA.lines()`**: `respace.mjs` reads it to know where the scene changes are.
 - `c.at(i, 'word', offset)` returns the scene-local time when `'word'` is spoken in line `i`. It's estimated from the word's character position, so it's usually within about 0.3 s.
 - Write scenes in terms of these, never hard-coded seconds, so regenerating the voice keeps everything in sync.
 
 Rig state (all tweenable with GSAP) is `x, y` (feet), `scale, rot (whole body, e.g. -90 to lie down), lean, headTilt, facing (-1..1, shifts the mouth), lSh, lEl, rSh, rEl, lHip, lKnee, rHip, rKnee, bob, smile (-1..1), open (0..1), mouthW, opacity`. Angles are in degrees, with 0 hanging straight down.
 
-- **Walking:** `c.walk(man, toX, at, dur)` moves the character with a walk cycle and settles into a standing pose. Use `facing` (-1 to 1) to make characters look at each other.
+- **Walking:** `c.walk(man, toX, at, dur)` turns the character to face the way it walks (`facing` ±1, walk poses mirrored for leftward walks, so it never moonwalks), moves it with a walk cycle and settles into a standing pose. For custom steps (e.g. climbing stairs), mirror `POSES.walkA/walkB` angles yourself when going left. Use `facing` (-1 to 1) to make characters look at each other.
 - **Props** (`assets/props.js`, `window.PROPS`): `bulb, heart, table, clock, door, bubble (speech), face (floating head), bellCurve, splitBar, book, note, zzz, moon, bed, balance, car, stairs, bike, puzzle, chart, pause, scribble, paper`.
   - Each returns `{ g, ...parts }`.
   - Pop props in with a scale tween. Draw curves by tweening `stroke-dashoffset` from `len` to 0. Rotate parts with `svgOrigin` given in the *parent's* coordinates (a wheel at `translate(190 10)` spins with `svgOrigin: '190 10'`; `'0 0'` would make it orbit the parent's origin).
@@ -88,5 +90,6 @@ Timeline rules: animate only through `c.tl` at absolute times (`c.t0 + …`) so 
 - `assets/template.html`: page shell (render.mjs fills in GSAP, fonts, timings, engine, props and scenes).
 - `scripts/tts.py`: Chatterbox narration, the energetic voice chain, and timings.
 - `scripts/render.mjs`: Playwright renders PNG frames, ffmpeg encodes them and muxes in `voice.wav`.
+- `scripts/respace.mjs`: stretches narration gaps so each scene holds 1.5 s before changing.
 - `scripts/preview.mjs`: contact sheet of chosen moments, without a full render.
 - `examples/test-5s/`: a 5 s test (long blurred slide, expressions, text pop-ins behind, at the side and free) plus `test-5s.mp4`.

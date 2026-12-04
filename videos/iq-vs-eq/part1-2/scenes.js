@@ -1,5 +1,5 @@
 // IQ vs EQ, parts 1–2 (hook + Alex: high IQ, low EQ). Timed to timings.json.
-// Narration (s): L1 0.1–3.25 | L2 3.7–6.3 | L3 6.8–9.8 | L4 10.3–15.0 | L5 15.5–19.7 | L6 20.1–23.4
+// Scenes are sized with PA.lines(); times inside a scene are seconds from the scene start.
 const { POSES, el, TEXT_COLORS: C } = PA;
 const NAVY = '#3E4A5C', ALT = '#55637A', CREAM = C.cream, SAND = C.sand, DEEP = C.deep;
 
@@ -20,7 +20,7 @@ const table = (p, x, y, w) => {
 };
 
 // ── 1. HOOK: "Imagine two people walk into the same office on the same Monday morning."
-PA.scene(3.5, {}, (c) => {
+PA.scene(PA.lines(0), {}, (c) => {
   const word = c.bigText(c.bg, 'IMAGINE', { mode: 'behind', color: 'ghost', size: 430 });
   const mon = c.bigText(c.fg, 'MONDAY 9:00', { mode: 'top', color: 'cream', size: 110, y: 110 });
   const a = c.stickman(c.mid, { x: -150, y: 1010, scale: 1.25, expr: 'neutral' });
@@ -34,7 +34,7 @@ PA.scene(3.5, {}, (c) => {
 });
 
 // ── 2. "The first one is Alex. Alex is a genius."
-PA.scene(3.2, { transition: 'slide' }, (c) => {
+PA.scene(PA.lines(1), { transition: 'slide' }, (c) => {
   const name = c.bigText(c.bg, 'ALEX', { mode: 'side', color: 'cream', x: 250, size: 300 });
   const gen = c.bigText(c.bg, 'GENIUS', { mode: 'behind', color: 'ghost', size: 400, x: 1100 });
   const alex = c.stickman(c.mid, { x: 1100, y: 1010, scale: 1.4, expr: 'neutral' });
@@ -48,7 +48,7 @@ PA.scene(3.2, { transition: 'slide' }, (c) => {
 });
 
 // ── 3. "Alex can crack in ten minutes a problem that takes everyone else a week."
-PA.scene(3.5, { transition: 'cut' }, (c) => {
+PA.scene(PA.lines(2), { transition: 'cut' }, (c) => {
   // clock
   const clock = el('g', { transform: 'translate(930 330)' }, c.mid);
   el('circle', { r: 120, fill: CREAM, stroke: NAVY, 'stroke-width': 18 }, clock);
@@ -71,7 +71,7 @@ PA.scene(3.5, { transition: 'cut' }, (c) => {
 });
 
 // ── 4. "Then, in the team meeting, a coworker shares an idea, and Alex says, 'That's a dumb idea.'"
-PA.scene(5.1, { transition: 'slide' }, (c) => {
+PA.scene(PA.lines(3), { transition: 'slide' }, (c) => {
   const meet = c.bigText(c.bg, 'TEAM MEETING', { mode: 'top', color: 'cream', size: 120, y: 110 });
   const dumb = c.bigText(c.bg, '"DUMB."', { mode: 'behind', color: 'deep', size: 470, y: 430 });
   table(c.bg, 960, 760, 560);
@@ -94,7 +94,7 @@ PA.scene(5.1, { transition: 'slide' }, (c) => {
 });
 
 // ── 5. "The room goes quiet. After that, people stop sharing ideas with Alex, and the lunch invites dry up."
-PA.scene(4.7, { transition: 'cut' }, (c) => {
+PA.scene(PA.lines(4), { transition: 'cut' }, (c) => {
   const sil = c.bigText(c.bg, 'SILENCE', { mode: 'side', color: 'sand', x: 1720, size: 260, rot: 90 });
   const lunch = c.bigText(c.bg, 'NO LUNCH INVITES', { mode: 'free', color: 'ghost', x: 820, y: 230, size: 130, rot: -3 });
   const alex = c.stickman(c.mid, { x: 520, y: 1010, scale: 1.25, expr: 'neutral', facing: 1 });
@@ -110,7 +110,7 @@ PA.scene(4.7, { transition: 'cut' }, (c) => {
 });
 
 // ── 6. "When a team-lead job opens up, Alex doesn't get it, and has no idea why."
-PA.scene(4.2, { transition: 'slide' }, (c) => {
+PA.scene(PA.lines(5), { transition: 'slide' }, (c) => {
   const why = c.bigText(c.bg, 'WHY?', { mode: 'behind', color: 'cream', size: 520, x: 1180, y: 430 });
   // door with a sign
   const door = el('g', {}, c.mid);

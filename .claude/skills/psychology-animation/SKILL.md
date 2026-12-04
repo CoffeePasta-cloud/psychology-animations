@@ -17,10 +17,10 @@ Pipeline: **script.txt → `tts.py` (Chatterbox) → `scenes.js` (GSAP + inline 
   - `grin` and `laugh` are an open D-shaped smile.
   - Pair each expression change with a pose change.
 - Characters are big: `scale ≈ 1.3–1.5` (~65% of frame height) for the main one; 0.8–1.0 for secondary ones (a variant color like `#4A576B` is fine).
-- **Animations finish before every scene change:** no extra hold, but the fade or slide never starts while anything in the scene is still animating. The engine records when each scene's last tween ends, and `respace.mjs` widens the narration gap only as much as needed (minimum: fade 0.45 s, slide 0.95 s). Looping background motion (idle breathing, spinning wheels) is marked `data: 'ambient'` and may run through the transition; don't tie other tweens to `c.dur`.
+- **Animations finish before every scene change:** no extra hold, but the fade or slide never starts while anything in the scene is still animating. The engine records when each scene's last tween ends, and `respace.mjs` widens the narration gap only as much as needed (minimum: fade 0.45 s, slide 0.7 s). Looping background motion (idle breathing, spinning wheels) is marked `data: 'ambient'` and may run through the transition; don't tie other tweens to `c.dur`.
 - **Pacing:** there's no maximum scene length, but **something must change every 2–4 s**: a pose, an expression, text appearing, a prop, or a cut. Never leave a still frame longer than 4 s. `c.idle(man)` adds constant breathing motion.
 - **Transitions:**
-  - **Camera slide** (default): the next scene is placed **far away** (`distance` 2.6 screens) in a *random* direction (8 directions, seeded). It uses `power3.inOut` easing over about 1.5 s: it starts very slow, speeds up, then slows down to a very slow stop. **Heavy directional motion blur** (up to 140 px) follows the camera speed.
+  - **Camera slide** (default): the next scene is placed **far away** (`distance` 2.6 screens) in a *random* direction (8 directions, seeded). It uses `power3.inOut` easing over **1.0 s** (fast): it starts very slow, speeds up, then slows down to a very slow stop. **Heavy directional motion blur** (up to 140 px) follows the camera speed.
   - **Fade** (`{transition:'fade'}`): a 0.5 s crossfade, used **instead of hard cuts**. Use it when it's punchier than a slide, e.g. a punchline, a contrast, a sudden thought, or after two slides in a row. (`'cut'` still exists but don't use it.)
   - Parts joined into one video also crossfade (ffmpeg `xfade` + `acrossfade`, 0.5 s).
 - **No subtitles at the bottom. Ever.**
@@ -68,7 +68,7 @@ PA.scene(3.5, { transition: 'slide' /* or 'fade' */, dir: [1,0] /* optional; ran
   c.expr(man, 'shocked', 1.0);                       // react (with a small head pop)
   c.tl.to(man, { ...POSES.shrug, duration: 0.4, ease: 'sine.inOut' }, c.t0 + 2.6);   // change at ~2.6 s
 });
-window.TOTAL = PA.build({ seed: 11, slide: 1.5, distance: 2.6, ease: 'power3.inOut' });
+window.TOTAL = PA.build({ seed: 11, slide: 1.0, distance: 2.6, ease: 'power3.inOut' });
 ```
 Narration timing (from `timings.json`, injected as `window.TIMINGS`):
 - `PA.lines(i, j)` returns the duration of a scene covering narration lines `i` to `j`. Scenes cut 0.2 s before their first line, and the last scene gets 1.6 s of tail. **Size every scene with `PA.lines()`**: `respace.mjs` reads it to know where the scene changes are.

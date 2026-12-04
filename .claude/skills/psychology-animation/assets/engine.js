@@ -219,7 +219,7 @@
 
   function build(o = {}) {
     seed = o.seed || 7;
-    const SLIDE = o.slide || 1.5;          // seconds for a camera slide
+    const SLIDE = o.slide || 1.0;          // seconds for a camera slide
     const DIST = o.distance || 2.6;        // how far the camera travels (in screen widths/heights)
     const EASE = o.ease || 'power3.inOut';
     const FADE = o.fade || 0.5;            // seconds for a crossfade // very slow start, accelerating, then decelerating to a very slow stop

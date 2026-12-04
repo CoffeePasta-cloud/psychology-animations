@@ -130,4 +130,4 @@ PA.scene(PA.lines(5, 5, 1.0), { transition: 'slide' }, (c) => {
   c.expr(alex, 'unsure', 3.0);
 });
 
-window.TOTAL = PA.build({ seed: 23 });
+window.TOTAL = PA.build({ seed: 23, slide: 1.5 }) // rendered with the older 1.5 s slide;

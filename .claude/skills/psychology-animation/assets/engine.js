@@ -68,7 +68,7 @@
   // Angles in degrees. 0 = limb hanging straight down, positive = toward +x.
   function stickman(parent, opts = {}) {
     const s = Object.assign({
-      x: W / 2, y: 900, scale: 1, lean: 0, headTilt: 0, facing: 0,
+      x: W / 2, y: 900, scale: 1, rot: 0, lean: 0, headTilt: 0, facing: 0,
       lSh: 20, lEl: -4, rSh: -20, rEl: 4,
       lHip: 6, lKnee: 0, rHip: -6, rKnee: 0,
       bob: 0, opacity: 1, ...EXPR.neutral,
@@ -126,7 +126,7 @@
       face.setAttribute('transform', `rotate(${s.headTilt} ${hc[0]} ${hc[1]})`);
 
       const footY = L.thigh + L.shin;
-      g.setAttribute('transform', `translate(${s.x} ${s.y - footY * s.scale + s.bob}) scale(${s.scale})`);
+      g.setAttribute('transform', `translate(${s.x} ${s.y - footY * s.scale + s.bob}) rotate(${s.rot}) scale(${s.scale})`);
       g.setAttribute('opacity', s.opacity);
     }
     render();
@@ -221,6 +221,7 @@
         stickman: (p, opt) => rig(stickman(p, opt)),
         bigText,
         expr: (man, name, at, d) => expr(master, man, name, t + at, d),
+        at: (i, sub, off) => cue(i, sub, off) - t,          // local time of a narration cue
         walk: (man, toX, at, d, stepT) => walk(master, man, toX, t + at, d, stepT),
         idle: (man, at = 0, d = sc.duration, amp, period) => idle(master, man, t + at, d, amp, period),
         // pop/slam text in at a local time
@@ -281,7 +282,23 @@
     else camera.removeAttribute('filter');
   }
 
+  // ---------- narration timing ----------
+  // TIMINGS = [{text,start,end}] from tts.py. cue(i, 'word') estimates when that word is spoken
+  // (proportional to its character position in line i).
+  const TIMINGS = window.TIMINGS || [];
+  function cue(i, sub, off = 0) {
+    const L = TIMINGS[i]; if (!L) return 0;
+    const k = sub ? Math.max(0, L.text.indexOf(sub)) / L.text.length : 0;
+    return L.start + k * (L.end - L.start) + off;
+  }
+  // Duration of a scene that covers narration lines i..j (inclusive). Scenes cut 0.2 s before their first line.
+  function lines(i, j = i, tail = 1.2) {
+    const b = (n) => (n === 0 ? 0 : TIMINGS[n].start - 0.2);
+    const e = j + 1 < TIMINGS.length ? b(j + 1) : TIMINGS[j].end + tail;
+    return e - b(i);
+  }
+
   function seek(t) { master.seek(t, false); draw(); }
 
-  window.PA = { W, H, STYLE, TEXT_COLORS, POSES, EXPR, scene, build, seek, master, stickman, bigText, el };
+  window.PA = { cue, lines, TIMINGS, W, H, STYLE, TEXT_COLORS, POSES, EXPR, scene, build, seek, master, stickman, bigText, el };
 })();

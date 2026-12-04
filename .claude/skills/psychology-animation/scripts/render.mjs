@@ -23,7 +23,9 @@ const html = fs.readFileSync(path.join(here, '../assets/template.html'), 'utf8')
   .replace('{{FONT_ANTON}}', url(req.resolve('@fontsource/anton/files/anton-latin-400-normal.woff2')))
   .replace('{{FONT_ARCHIVO}}', url(req.resolve('@fontsource/archivo-black/files/archivo-black-latin-400-normal.woff2')))
   .replace('{{ENGINE}}', url(path.join(here, '../assets/engine.js')))
-  .replace('{{SCENES}}', url(path.join(proj, 'scenes.js')));
+  .replace('{{PROPS}}', url(path.join(here, '../assets/props.js')))
+  .replace('{{SCENES}}', url(path.join(proj, 'scenes.js')))
+  .replace('{{TIMINGS}}', fs.existsSync(path.join(proj, 'timings.json')) ? fs.readFileSync(path.join(proj, 'timings.json'), 'utf8') : 'null');
 const page_ = path.join(proj, 'index.html');
 fs.writeFileSync(page_, html);
 

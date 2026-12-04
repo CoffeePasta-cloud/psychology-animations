@@ -242,7 +242,7 @@ PA.scene(lines(12, 13), { transition: 'fade' }, (c) => {
   c.textIn(s1, c.at(13, 'school'), 'pop'); c.textIn(s2, c.at(13, 'technical'), 'pop');
   c.tl.to(bal.beam, { rotation: 10, svgOrigin: '0 -380', duration: 0.8, ease: 'back.out(2)' }, c.t0 + c.at(13, 'EQ'));
   c.textIn(e1, c.at(13, 'teamwork'), 'pop'); c.textIn(e2, c.at(13, 'leadership'), 'pop');
-  c.tl.to(bal.beam, { rotation: 0, svgOrigin: '0 -380', duration: 0.6, ease: 'sine.inOut' }, c.t0 + c.dur - 0.7);
+  c.tl.to(bal.beam, { rotation: 0, svgOrigin: '0 -380', duration: 0.6, ease: 'sine.inOut' }, c.t0 + c.at(13, 'leadership', 0.6));   // balanced
 });
 
 // 14 "Think of a car. IQ is the engine and EQ is the steering wheel. A huge engine with no steering just gets you into a crash faster. You want both!"
@@ -252,8 +252,8 @@ PA.scene(lines(14), { transition: 'slide' }, (c) => {
   const whl = c.bigText(c.fg, 'EQ = WHEEL', { mode: 'free', color: 'navy', x: 1340, y: 380, size: 120, rot: 4 });
   const crash = c.bigText(c.bg, 'CRASH!', { mode: 'behind', color: 'deep', size: 480, y: 470 });
   const both = c.bigText(c.fg, 'YOU WANT BOTH', { mode: 'top', color: 'cream', size: 130, y: 120 });
-  car.wheels.forEach((w, i) => c.tl.to(w, { rotation: 360 * 6, svgOrigin: `${[-180, 190][i]} 10`, duration: c.dur, ease: 'none' }, c.t0));
-  c.tl.to(car.g, { y: '-=8', duration: 0.15, yoyo: true, repeat: Math.floor(c.dur / 0.15), ease: 'sine.inOut' }, c.t0);
+  car.wheels.forEach((w, i) => c.tl.to(w, { rotation: 360 * 6, svgOrigin: `${[-180, 190][i]} 10`, duration: c.dur, ease: 'none', data: 'ambient' }, c.t0));
+  c.tl.to(car.g, { y: '-=8', duration: 0.15, yoyo: true, repeat: Math.floor(c.dur / 0.15), ease: 'sine.inOut', data: 'ambient' }, c.t0);
   c.textIn(eng, c.at(14, 'engine'), 'pop');
   c.textIn(whl, c.at(14, 'steering'), 'pop');
   c.tl.to([eng, whl], { opacity: 0, duration: 0.3 }, c.t0 + c.at(14, 'A huge'));

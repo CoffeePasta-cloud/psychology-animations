@@ -177,7 +177,7 @@
   // Idle life: gentle breathing bob for the whole scene.
   function idle(tl, man, at, dur, amp = 6, period = 1.6) {
     const n = Math.max(1, Math.round(dur / period));
-    tl.fromTo(man, { bob: 0 }, { bob: -amp, duration: dur / (2 * n), ease: 'sine.inOut', yoyo: true, repeat: 2 * n - 1 }, at);
+    tl.fromTo(man, { bob: 0 }, { bob: -amp, duration: dur / (2 * n), ease: 'sine.inOut', yoyo: true, repeat: 2 * n - 1, data: 'ambient' }, at);
   }
 
   // ---------- huge text ----------
@@ -239,7 +239,14 @@
           master.fromTo(node, { ...from, transformOrigin: '50% 50%' }, { scale: 1, y: 0, opacity: 1, duration: 0.45, ease: kind === 'fade' ? 'sine.out' : 'back.out(1.8)', immediateRender: true }, t + at);
         },
       };
+      // every tween the scene adds must finish before the scene changes; tweens marked
+      // data:'ambient' (idle breathing, spinning wheels...) may keep running through the transition
+      const before = new Set(master.getChildren(false, true, true));
       sc.build(ctx);
+      sc.settle = t;
+      master.getChildren(false, true, true).forEach((tw) => {
+        if (!before.has(tw) && tw.data !== 'ambient') sc.settle = Math.max(sc.settle, tw.startTime() + tw.totalDuration());
+      });
       if (i > 0) {
         const prev = scenes[i - 1];
         const kind = sc.opts.transition || 'slide';
@@ -283,8 +290,9 @@
       }
       t += sc.duration;
     });
-    // scene changes, for respace.mjs (stretches the narration gaps so each scene holds HOLD s before it changes)
-    window.BREAKS = scenes.slice(1).map((sc) => ({ line: sc.firstLine, kind: sc.opts.transition || 'slide' }));
+    // scene changes, for respace.mjs (sets the narration gaps so every animation finishes before its scene changes)
+    window.BREAKS = scenes.slice(1).map((sc, i) => ({ line: sc.firstLine, kind: sc.opts.transition || 'slide', settle: scenes[i].settle }));
+    window.LAST_SETTLE = scenes.length ? scenes[scenes.length - 1].settle : 0;
     window.SLIDE = SLIDE; window.FADE = FADE;
     master.eventCallback('onUpdate', draw);
     master.set({}, {}, t); // pad to exact total length

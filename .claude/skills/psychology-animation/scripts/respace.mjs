@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Stretch the silence between narration lines so every scene holds still for HOLD seconds
-// after its narration ends, before the cut or camera slide. Rewrites voice.wav + timings.json in place
+// Set the silence between narration lines so that every animation in a scene has finished before
+// the scene fades or slides away (no extra hold). Rewrites voice.wav + timings.json in place
 // (idempotent: run it again after editing scenes.js). Scenes must be sized with PA.lines().
-// Usage: node respace.mjs <projectDir> [--hold 0.5] [--pause 0.45]
-//   cut   gap = hold + 0.2            (scene cuts 0.2 s before the next line)
-//   fade  gap = hold + 0.2 + fade/2   (the crossfade is centred on the cut point)
-//   slide gap = hold + 0.2 + slide/2  (the slide is centred on the cut point)
-//   lines inside one scene keep `pause`.
+// Usage: node respace.mjs <projectDir> [--hold 0] [--pause 0.45]
+//   The engine reports when each scene's last non-ambient tween ends ("settle"). Gap before a scene change:
+//   max(0, settle - end of the scene's narration) + hold + 0.2 + (fade/2 | slide/2 | 0 for a cut),
+//   because the scene changes 0.2 s before the next line and the transition is centred on that point.
+//   Lines inside one scene keep `pause`.
 import { createRequire } from 'module';
 import { execFileSync } from 'child_process';
 import fs from 'fs';
@@ -18,7 +18,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const proj = path.resolve(args[0] || '.');
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? +args[i + 1] : d; };
-const HOLD = opt('hold', 0.5), PAUSE = opt('pause', 0.45);
+const HOLD = opt('hold', 0), PAUSE = opt('pause', 0.45);
 
 // build index.html and read the scene breaks
 execFileSync('node', [path.join(here, 'render.mjs'), proj, '--duration', '0.04', '--out', path.join(os.tmpdir(), 'pa-respace.mp4')], { stdio: 'ignore' });
@@ -27,7 +27,7 @@ const b = await chromium.launch();
 const p = await b.newPage();
 await p.goto(pathToFileURL(path.join(proj, 'index.html')).href);
 await p.waitForFunction('window.READY === true');
-const { breaks, slide, fade } = await p.evaluate(() => ({ breaks: window.BREAKS, slide: window.SLIDE, fade: window.FADE }));
+const { breaks, slide, fade, last } = await p.evaluate(() => ({ breaks: window.BREAKS, slide: window.SLIDE, fade: window.FADE, last: window.LAST_SETTLE }));
 await b.close();
 if (breaks.some((x) => x.line == null)) throw new Error('every scene must be sized with PA.lines()');
 
@@ -49,7 +49,8 @@ const tim = JSON.parse(fs.readFileSync(path.join(proj, 'timings.json')));
 const gapBefore = tim.map((_, n) => {
   const br = breaks.find((x) => x.line === n);
   if (!br) return PAUSE;
-  return HOLD + 0.2 + ({ cut: 0, fade: fade / 2 }[br.kind] ?? slide / 2);
+  const overrun = Math.max(0, br.settle - tim[n - 1].end);   // animation still running after the narration
+  return overrun + HOLD + 0.2 + ({ cut: 0, fade: fade / 2 }[br.kind] ?? slide / 2);
 });
 const lead = tim[0].start;
 const parts = [data.subarray(0, at(lead))];
@@ -71,4 +72,6 @@ hdr.writeUInt32LE(sr, 24); hdr.writeUInt32LE(sr * bps, 28); hdr.writeUInt16LE(bp
 hdr.write('data', 36); hdr.writeUInt32LE(pcm.length, 40);
 fs.writeFileSync(wavPath, Buffer.concat([hdr, pcm]));
 fs.writeFileSync(path.join(proj, 'timings.json'), JSON.stringify(out, null, 1));
+const lateEnd = last - tim.at(-1).end;
 console.log(`respaced ${tim.length} lines, ${breaks.length} scene changes: ${tim.at(-1).end.toFixed(1)}s -> ${out.at(-1).end.toFixed(1)}s`);
+if (lateEnd > 0) console.log(`note: the last scene animates until ${lateEnd.toFixed(2)} s after the narration; give PA.lines() a longer tail if needed`);

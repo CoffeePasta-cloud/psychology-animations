@@ -17,7 +17,7 @@ Pipeline: **script.txt → `tts.py` (Chatterbox) → `scenes.js` (GSAP + inline 
   - `grin` and `laugh` are an open D-shaped smile.
   - Pair each expression change with a pose change.
 - Characters are big: `scale ≈ 1.3–1.5` (~65% of frame height) for the main one; 0.8–1.0 for secondary ones (a variant color like `#4A576B` is fine).
-- **Hold before every scene change:** each scene stays still on screen for **0.5 s** after its narration ends before the fade or slide starts. `respace.mjs` builds this into the narration gaps (fade: 0.95 s, slide: 1.45 s).
+- **Animations finish before every scene change:** no extra hold, but the fade or slide never starts while anything in the scene is still animating. The engine records when each scene's last tween ends, and `respace.mjs` widens the narration gap only as much as needed (minimum: fade 0.45 s, slide 0.95 s). Looping background motion (idle breathing, spinning wheels) is marked `data: 'ambient'` and may run through the transition; don't tie other tweens to `c.dur`.
 - **Pacing:** there's no maximum scene length, but **something must change every 2–4 s**: a pose, an expression, text appearing, a prop, or a cut. Never leave a still frame longer than 4 s. `c.idle(man)` adds constant breathing motion.
 - **Transitions:**
   - **Camera slide** (default): the next scene is placed **far away** (`distance` 2.6 screens) in a *random* direction (8 directions, seeded). It uses `power3.inOut` easing over about 1.5 s: it starts very slow, speeds up, then slows down to a very slow stop. **Heavy directional motion blur** (up to 140 px) follows the camera speed.
@@ -50,7 +50,7 @@ Chatterbox runs on CPU (about 30 s per short line) — GPU/MPS used automaticall
 1. Create `videos/<name>/script.txt` (narration lines).
 2. `.venv/bin/python .claude/skills/psychology-animation/scripts/tts.py videos/<name>`
 3. Write `videos/<name>/scenes.js`. Size each scene to its narration lines with `PA.lines(i, j)` and place actions on spoken words with `c.at(line, 'word')`. `videos/iq-vs-eq/part3-11/scenes.js` is the reference; `examples/test-5s/scenes.js` is the minimal version.
-4. `node .claude/skills/psychology-animation/scripts/respace.mjs videos/<name>` stretches the silence at every scene change so each scene holds 0.5 s before it changes (`--hold 0.5`). It rewrites `voice.wav` and `timings.json` in place; run it again whenever you add, merge or retime scenes.
+4. `node .claude/skills/psychology-animation/scripts/respace.mjs videos/<name>` sets the silence at every scene change so every animation finishes before the scene changes (`--hold 0` adds an extra still moment if wanted). It rewrites `voice.wav` and `timings.json` in place; run it again whenever you add, merge or retime scenes.
 5. `node .claude/skills/psychology-animation/scripts/preview.mjs videos/<name>` writes `preview.png`, one frame per narration line, in a few seconds. Fix overlaps and clipped text, then preview again.
 6. `node .claude/skills/psychology-animation/scripts/render.mjs videos/<name> --out videos/<name>/video.mp4` (about 2 s of render time per second of video).
 7. Long videos can be made in parts (each with its own `script.txt`) and joined with a 0.5 s `xfade`/`acrossfade`; give the earlier part's last scene `PA.lines(i, i, 1.0)`.
@@ -91,6 +91,6 @@ Timeline rules: animate only through `c.tl` at absolute times (`c.t0 + …`) so 
 - `assets/template.html`: page shell (render.mjs fills in GSAP, fonts, timings, engine, props and scenes).
 - `scripts/tts.py`: Chatterbox narration, the energetic voice chain, and timings.
 - `scripts/render.mjs`: Playwright renders PNG frames, ffmpeg encodes them and muxes in `voice.wav`.
-- `scripts/respace.mjs`: sets the narration gaps so each scene holds 0.5 s before changing.
+- `scripts/respace.mjs`: sets the narration gaps so every animation finishes before its scene changes.
 - `scripts/preview.mjs`: contact sheet of chosen moments, without a full render.
 - `examples/test-5s/`: a 5 s test (long blurred slide, expressions, text pop-ins behind, at the side and free) plus `test-5s.mp4`.

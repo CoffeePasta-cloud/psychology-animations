@@ -204,7 +204,7 @@
   }
 
   // ---------- scenes ----------
-  // scene(dur, {transition:'slide'|'cut', dir:[dx,dy]}, build(ctx))
+  // scene(dur, {transition:'slide'|'fade'|'cut', dir:[dx,dy]}, build(ctx))
   // No hard length cap, but something must change (motion / text / expression) every 2–4 s.
   function scene(duration, opts, build) {
     const root = el('g', { opacity: scenes.length ? 0 : 1 }, camera);
@@ -221,7 +221,8 @@
     seed = o.seed || 7;
     const SLIDE = o.slide || 1.5;          // seconds for a camera slide
     const DIST = o.distance || 2.6;        // how far the camera travels (in screen widths/heights)
-    const EASE = o.ease || 'power3.inOut'; // very slow start, accelerating, then decelerating to a very slow stop
+    const EASE = o.ease || 'power3.inOut';
+    const FADE = o.fade || 0.5;            // seconds for a crossfade // very slow start, accelerating, then decelerating to a very slow stop
     let t = 0;
     scenes.forEach((sc, i) => {
       const ctx = {
@@ -245,6 +246,11 @@
         if (kind === 'cut') {
           master.set(prev.root, { attr: { opacity: 0 } }, t);
           master.set(sc.root, { attr: { opacity: 1 } }, t);
+        } else if (kind === 'fade') {
+          // crossfade centred on the cut point
+          const f0 = t - FADE / 2;
+          master.fromTo(prev.root, { attr: { opacity: 1 } }, { attr: { opacity: 0 }, duration: FADE, ease: 'sine.inOut', immediateRender: false }, f0);
+          master.fromTo(sc.root, { attr: { opacity: 0 } }, { attr: { opacity: 1 }, duration: FADE, ease: 'sine.inOut', immediateRender: false }, f0);
         } else {
           // camera slide: the next scene sits far away (DIST screens); both move together, quad in/out
           const d = sc.opts.dir || DIRS[Math.floor(rand() * DIRS.length)];
@@ -279,7 +285,7 @@
     });
     // scene changes, for respace.mjs (stretches the narration gaps so each scene holds HOLD s before it changes)
     window.BREAKS = scenes.slice(1).map((sc) => ({ line: sc.firstLine, kind: sc.opts.transition || 'slide' }));
-    window.SLIDE = SLIDE;
+    window.SLIDE = SLIDE; window.FADE = FADE;
     master.eventCallback('onUpdate', draw);
     master.set({}, {}, t); // pad to exact total length
     return t;

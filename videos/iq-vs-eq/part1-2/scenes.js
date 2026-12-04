@@ -48,7 +48,7 @@ PA.scene(PA.lines(1), { transition: 'slide' }, (c) => {
 });
 
 // ── 3. "Alex can crack in ten minutes a problem that takes everyone else a week."
-PA.scene(PA.lines(2), { transition: 'cut' }, (c) => {
+PA.scene(PA.lines(2), { transition: 'fade' }, (c) => {
   // clock
   const clock = el('g', { transform: 'translate(930 330)' }, c.mid);
   el('circle', { r: 120, fill: CREAM, stroke: NAVY, 'stroke-width': 18 }, clock);
@@ -94,7 +94,7 @@ PA.scene(PA.lines(3), { transition: 'slide' }, (c) => {
 });
 
 // ── 5. "The room goes quiet. After that, people stop sharing ideas with Alex, and the lunch invites dry up."
-PA.scene(PA.lines(4), { transition: 'cut' }, (c) => {
+PA.scene(PA.lines(4), { transition: 'fade' }, (c) => {
   const sil = c.bigText(c.bg, 'SILENCE', { mode: 'side', color: 'sand', x: 1720, size: 260, rot: 90 });
   const lunch = c.bigText(c.bg, 'NO LUNCH INVITES', { mode: 'free', color: 'ghost', x: 820, y: 230, size: 130, rot: -3 });
   const alex = c.stickman(c.mid, { x: 520, y: 1010, scale: 1.25, expr: 'neutral', facing: 1 });
@@ -110,7 +110,7 @@ PA.scene(PA.lines(4), { transition: 'cut' }, (c) => {
 });
 
 // ── 6. "When a team-lead job opens up, Alex doesn't get it, and has no idea why."
-PA.scene(PA.lines(5), { transition: 'slide' }, (c) => {
+PA.scene(PA.lines(5, 5, 1.0), { transition: 'slide' }, (c) => {
   const why = c.bigText(c.bg, 'WHY?', { mode: 'behind', color: 'cream', size: 520, x: 1180, y: 430 });
   // door with a sign
   const door = el('g', {}, c.mid);

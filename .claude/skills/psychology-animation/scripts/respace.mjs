@@ -2,8 +2,9 @@
 // Stretch the silence between narration lines so every scene holds still for HOLD seconds
 // after its narration ends, before the cut or camera slide. Rewrites voice.wav + timings.json in place
 // (idempotent: run it again after editing scenes.js). Scenes must be sized with PA.lines().
-// Usage: node respace.mjs <projectDir> [--hold 1.5] [--pause 0.45]
+// Usage: node respace.mjs <projectDir> [--hold 0.5] [--pause 0.45]
 //   cut   gap = hold + 0.2            (scene cuts 0.2 s before the next line)
+//   fade  gap = hold + 0.2 + fade/2   (the crossfade is centred on the cut point)
 //   slide gap = hold + 0.2 + slide/2  (the slide is centred on the cut point)
 //   lines inside one scene keep `pause`.
 import { createRequire } from 'module';
@@ -17,7 +18,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const proj = path.resolve(args[0] || '.');
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? +args[i + 1] : d; };
-const HOLD = opt('hold', 1.5), PAUSE = opt('pause', 0.45);
+const HOLD = opt('hold', 0.5), PAUSE = opt('pause', 0.45);
 
 // build index.html and read the scene breaks
 execFileSync('node', [path.join(here, 'render.mjs'), proj, '--duration', '0.04', '--out', path.join(os.tmpdir(), 'pa-respace.mp4')], { stdio: 'ignore' });
@@ -26,7 +27,7 @@ const b = await chromium.launch();
 const p = await b.newPage();
 await p.goto(pathToFileURL(path.join(proj, 'index.html')).href);
 await p.waitForFunction('window.READY === true');
-const { breaks, slide } = await p.evaluate(() => ({ breaks: window.BREAKS, slide: window.SLIDE }));
+const { breaks, slide, fade } = await p.evaluate(() => ({ breaks: window.BREAKS, slide: window.SLIDE, fade: window.FADE }));
 await b.close();
 if (breaks.some((x) => x.line == null)) throw new Error('every scene must be sized with PA.lines()');
 
@@ -48,7 +49,7 @@ const tim = JSON.parse(fs.readFileSync(path.join(proj, 'timings.json')));
 const gapBefore = tim.map((_, n) => {
   const br = breaks.find((x) => x.line === n);
   if (!br) return PAUSE;
-  return HOLD + 0.2 + (br.kind === 'cut' ? 0 : slide / 2);
+  return HOLD + 0.2 + ({ cut: 0, fade: fade / 2 }[br.kind] ?? slide / 2);
 });
 const lead = tim[0].start;
 const parts = [data.subarray(0, at(lead))];

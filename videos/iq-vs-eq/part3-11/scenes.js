@@ -49,7 +49,7 @@ PA.scene(lines(1), { transition: 'slide' }, (c) => {
 });
 
 // 2 "An angry customer yells at Sam. Sam stays calm, listens, and by the end the customer is smiling."
-PA.scene(lines(2), { transition: 'cut' }, (c) => {
+PA.scene(lines(2), { transition: 'fade' }, (c) => {
   const calm = c.bigText(c.bg, 'CALM', { mode: 'behind', color: 'ghost', size: 520, y: 450 });
   const yell = c.bigText(c.fg, '!!!', { mode: 'free', color: 'deep', x: 1560, y: 300, size: 220, rot: 12 });
   const cust = c.stickman(c.mid, { x: 1320, y: 1010, scale: 1.25, expr: 'shocked', facing: -1, color: K.ALT, lean: -8, ...POSES.shrug });
@@ -84,7 +84,7 @@ PA.scene(lines(3), { transition: 'slide' }, (c) => {
 });
 
 // 4 "What's the difference between these two? IQ and EQ."
-PA.scene(lines(4), { transition: 'cut' }, (c) => {
+PA.scene(lines(4), { transition: 'fade' }, (c) => {
   const iq = c.bigText(c.bg, 'IQ', { mode: 'free', color: 'cream', x: 560, y: 190, size: 300 });
   const vs = c.bigText(c.bg, 'VS', { mode: 'free', color: 'deep', x: 960, y: 220, size: 150, rot: -8 });
   const eq = c.bigText(c.bg, 'EQ', { mode: 'free', color: 'cream', x: 1360, y: 190, size: 300 });
@@ -124,7 +124,7 @@ PA.scene(lines(5), { transition: 'slide' }, (c) => {
 });
 
 // 6 "The average score is 100, and most people land somewhere between 85 and 115."
-PA.scene(lines(6), { transition: 'cut' }, (c) => {
+PA.scene(lines(6), { transition: 'fade' }, (c) => {
   const bc = R.bellCurve(c.mid, 1060, 860, 1300, 520);
   const n100 = c.bigText(c.fg, '100', { mode: 'free', color: 'cream', x: 1060, y: 230, size: 170 });
   const n85 = c.bigText(c.fg, '85', { mode: 'free', color: 'navy', x: 1060 - 217, y: 930, size: 90 });
@@ -159,7 +159,7 @@ PA.scene(lines(7), { transition: 'slide' }, (c) => {
 });
 
 // 8 "Psychologist Daniel Goleman made the idea famous. He splits it into five parts: self-awareness, self-control, motivation, empathy, and social skills."
-PA.scene(lines(8), { transition: 'cut' }, (c) => {
+PA.scene(lines(8), { transition: 'fade' }, (c) => {
   const five = c.bigText(c.bg, '5', { mode: 'behind', color: 'ghost', size: 760, y: 500 });
   const gol = c.bigText(c.bg, 'GOLEMAN', { mode: 'top', color: 'cream', size: 120, y: 100 });
   const man = c.stickman(c.mid, { x: 960, y: 1010, scale: 1.2, expr: 'happy' });
@@ -189,7 +189,7 @@ PA.scene(lines(9), { transition: 'slide' }, (c) => {
 });
 
 // 10 "Twin studies suggest genes explain about half of the differences in IQ between people. The other half comes from things like school, reading, and the world you grow up in."
-PA.scene(lines(10), { transition: 'cut' }, (c) => {
+PA.scene(lines(10), { transition: 'fade' }, (c) => {
   const twins = c.bigText(c.bg, 'TWINS', { mode: 'side', color: 'sand', x: 150, size: 220 });
   const half = c.bigText(c.bg, '50 / 50', { mode: 'behind', color: 'ghost', size: 330, y: 300 });
   const t1 = c.stickman(c.mid, { x: 560, y: 1010, scale: 0.9, expr: 'happy', facing: 1 });
@@ -229,7 +229,7 @@ PA.scene(lines(11), { transition: 'slide' }, (c) => {
 
 // ── 7. WHICH IS BETTER ────────────────────────────────────────────────────
 // 12 "So which one is better?"  13 "IQ tends to predict ... EQ shows up more in relationships, teamwork, and leadership."
-PA.scene(lines(12, 13), { transition: 'cut' }, (c) => {
+PA.scene(lines(12, 13), { transition: 'fade' }, (c) => {
   const which = c.bigText(c.bg, 'WHICH ONE?', { mode: 'top', color: 'cream', size: 150, y: 120 });
   const bal = R.balance(c.mid, 960, 1000, 1);
   const iq = R.text(bal.pans[0], 0, 110, 'IQ', 90, K.CREAM), eq = R.text(bal.pans[1], 0, 110, 'EQ', 90, K.CREAM);
@@ -266,7 +266,7 @@ PA.scene(lines(14), { transition: 'slide' }, (c) => {
 
 // ── 8. CAN YOU RAISE THEM ─────────────────────────────────────────────────
 // 15 "OK, so can you raise them? Yes, though they grow differently."
-PA.scene(lines(15), { transition: 'cut' }, (c) => {
+PA.scene(lines(15), { transition: 'fade' }, (c) => {
   const lvl = c.bigText(c.bg, 'LEVEL UP?', { mode: 'behind', color: 'ghost', size: 360, y: 300 });
   R.stairs(c.bg, 400, 1010, 4, 220, 100);
   const man = c.stickman(c.mid, { x: 250, y: 1010, scale: 1.0, expr: 'happy', facing: 1 });
@@ -302,7 +302,7 @@ PA.scene(lines(16), { transition: 'slide' }, (c) => {
 });
 
 // 17 "EQ is the good news. Studies show emotional-intelligence training works. You can practice it the way you'd practice riding a bike."
-PA.scene(lines(17), { transition: 'cut' }, (c) => {
+PA.scene(lines(17), { transition: 'fade' }, (c) => {
   const good = c.bigText(c.bg, 'GOOD NEWS', { mode: 'top', color: 'cream', size: 140, y: 120 });
   const tr = c.bigText(c.bg, 'TRAINABLE', { mode: 'behind', color: 'ghost', size: 360, y: 420 });
   const man = c.stickman(c.mid, { x: 960, y: 1010, scale: 1.2, expr: 'happy' });
@@ -340,7 +340,7 @@ PA.scene(lines(18), { transition: 'slide' }, (c) => {
 });
 
 // 19 "One: keep learning hard new things, like a language or an instrument."
-PA.scene(lines(19), { transition: 'cut' }, (c) => {
+PA.scene(lines(19), { transition: 'fade' }, (c) => {
   const n = c.bigText(c.bg, '1', { mode: 'side', color: 'cream', x: 170, size: 420, rot: 0 });
   const t = c.bigText(c.bg, 'LEARN', { mode: 'behind', color: 'ghost', size: 440, y: 400 });
   const man = c.stickman(c.mid, { x: 960, y: 1010, scale: 1.25, expr: 'happy' });
@@ -356,7 +356,7 @@ PA.scene(lines(19), { transition: 'cut' }, (c) => {
 });
 
 // 20 "Two: read every day."
-PA.scene(lines(20), { transition: 'cut' }, (c) => {
+PA.scene(lines(20), { transition: 'fade' }, (c) => {
   const n = c.bigText(c.bg, '2', { mode: 'side', color: 'cream', x: 1750, size: 420, rot: 0 });
   const t = c.bigText(c.bg, 'READ', { mode: 'behind', color: 'ghost', size: 500, y: 420 });
   const man = c.stickman(c.mid, { x: 960, y: 1010, scale: 1.25, expr: 'happy', lSh: 60, lEl: 60, rSh: -60, rEl: -60 });
@@ -369,7 +369,7 @@ PA.scene(lines(20), { transition: 'cut' }, (c) => {
 });
 
 // 21 "Three: move your body, because exercise helps your brain too."
-PA.scene(lines(21), { transition: 'cut' }, (c) => {
+PA.scene(lines(21), { transition: 'fade' }, (c) => {
   const n = c.bigText(c.bg, '3', { mode: 'side', color: 'cream', x: 170, size: 420, rot: 0 });
   const t = c.bigText(c.bg, 'MOVE', { mode: 'behind', color: 'ghost', size: 520, y: 420 });
   const man = c.stickman(c.mid, { x: 960, y: 1010, scale: 1.25, expr: 'grin' });
@@ -385,7 +385,7 @@ PA.scene(lines(21), { transition: 'cut' }, (c) => {
 });
 
 // 22 "And four: sleep! A tired brain is a slow brain."
-PA.scene(lines(22), { transition: 'cut' }, (c) => {
+PA.scene(lines(22), { transition: 'fade' }, (c) => {
   const n = c.bigText(c.bg, '4', { mode: 'side', color: 'cream', x: 1750, size: 420, rot: 0 });
   const t = c.bigText(c.bg, 'SLEEP', { mode: 'behind', color: 'ghost', size: 480, y: 380 });
   R.bed(c.bg, 900, 960, 620);
@@ -417,7 +417,7 @@ PA.scene(lines(23), { transition: 'slide' }, (c) => {
 });
 
 // 24 "One: name your feelings. Just saying 'I feel angry' can take some heat out of the feeling."
-PA.scene(lines(24), { transition: 'cut' }, (c) => {
+PA.scene(lines(24), { transition: 'fade' }, (c) => {
   const n = c.bigText(c.bg, '1', { mode: 'side', color: 'cream', x: 170, size: 420, rot: 0 });
   const t = c.bigText(c.bg, 'NAME IT', { mode: 'behind', color: 'ghost', size: 400, y: 380 });
   const man = c.stickman(c.mid, { x: 900, y: 1010, scale: 1.25, expr: 'shocked', ...POSES.shrug });
@@ -434,7 +434,7 @@ PA.scene(lines(24), { transition: 'cut' }, (c) => {
 });
 
 // 25 "Two: pause before you react, even if it's one deep breath."
-PA.scene(lines(25), { transition: 'cut' }, (c) => {
+PA.scene(lines(25), { transition: 'fade' }, (c) => {
   const n = c.bigText(c.bg, '2', { mode: 'side', color: 'cream', x: 1750, size: 420, rot: 0 });
   const t = c.bigText(c.bg, 'PAUSE', { mode: 'behind', color: 'ghost', size: 480, y: 380 });
   const man = c.stickman(c.mid, { x: 900, y: 1010, scale: 1.25, expr: 'worried' });
@@ -450,7 +450,7 @@ PA.scene(lines(25), { transition: 'cut' }, (c) => {
 });
 
 // 26 "Three: when someone talks, listen until you get what they mean before you plan your answer."
-PA.scene(lines(26), { transition: 'cut' }, (c) => {
+PA.scene(lines(26), { transition: 'fade' }, (c) => {
   const n = c.bigText(c.bg, '3', { mode: 'side', color: 'cream', x: 170, size: 420, rot: 0 });
   const t = c.bigText(c.bg, 'LISTEN', { mode: 'behind', color: 'ghost', size: 440, y: 380 });
   const talker = c.stickman(c.mid, { x: 1350, y: 1010, scale: 1.2, expr: 'happy', facing: -1, color: K.ALT });
@@ -468,7 +468,7 @@ PA.scene(lines(26), { transition: 'cut' }, (c) => {
 });
 
 // 27 "And four: ask people for honest feedback, then use it."
-PA.scene(lines(27), { transition: 'cut' }, (c) => {
+PA.scene(lines(27), { transition: 'fade' }, (c) => {
   const n = c.bigText(c.bg, '4', { mode: 'side', color: 'cream', x: 1750, size: 420, rot: 0 });
   const t = c.bigText(c.bg, 'ASK', { mode: 'behind', color: 'ghost', size: 560, y: 400 });
   const you = c.stickman(c.mid, { x: 700, y: 1010, scale: 1.25, expr: 'happy', facing: 1 });

@@ -152,6 +152,26 @@
       return { g, wheels };
     },
 
+    // loose tyre: spin `spin` (svgOrigin '0 0' in tyre space), move `g`
+    tire(p, x, y, s = 1) {
+      const g = grp(p, x, y, s);
+      const spin = el('g', {}, g);
+      el('circle', { r: 70, fill: NAVY }, spin);
+      el('circle', { r: 34, fill: CREAM }, spin);
+      line(spin, -30, 0, 30, 0, 9, NAVY); line(spin, 0, -30, 0, 30, 9, NAVY);
+      el('circle', { r: 8, cx: 0, cy: -54, fill: '#55637A' }, spin);
+      return { g, spin };
+    },
+
+    // steering wheel
+    steering(p, x, y, s = 1) {
+      const g = grp(p, x, y, s);
+      el('circle', { r: 70, fill: 'none', stroke: NAVY, 'stroke-width': 18 }, g);
+      el('circle', { r: 18, fill: NAVY }, g);
+      line(g, -64, 8, 64, 8, 14, NAVY); line(g, 0, 8, 0, 64, 14, NAVY);
+      return { g };
+    },
+
     stairs(p, x, y, n = 4, sw = 180, sh = 90) {
       const g = grp(p, x, y);
       for (let i = 0; i < n; i++) el('rect', { x: i * sw, y: -(i + 1) * sh, width: sw * (n - i), height: sh, fill: i % 2 ? DEEP : '#9A4429' }, g);

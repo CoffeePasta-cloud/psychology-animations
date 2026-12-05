@@ -23,6 +23,8 @@ Pipeline: **script.txt → `tts.py` (Chatterbox) → `scenes.js` (GSAP + inline 
   - **Camera slide** (default): the next scene is placed **far away** (`distance` 2.6 screens) in a *random* direction (8 directions, seeded). It uses `power3.inOut` easing over **1.0 s** (fast): it starts very slow, speeds up, then slows down to a very slow stop. **Heavy directional motion blur** (up to 140 px) follows the camera speed.
   - **Fade** (`{transition:'fade'}`): a 0.5 s crossfade, used **instead of hard cuts**. Use it when it's punchier than a slide, e.g. a punchline, a contrast, a sudden thought, or after two slides in a row. (`'cut'` still exists but don't use it.)
   - Parts joined into one video also crossfade (ffmpeg `xfade` + `acrossfade`, 0.5 s).
+- **Lively, fun, lots happening.** Every scene gets a slow push-in and drifting dust motes automatically; text slams add a shockwave ring, stars and a small shake; text pops and `c.popIn` add sparkles; walks kick up footstep dust. On top of that, give every scene at least one hand-placed effect on a key word: confetti for wins, hearts for kindness, sparks for ideas, smoke for anger or worry, debris plus a flash and a big shake for crashes, speed lines for speed, a hop for excitement, a punch-in zoom for punchlines. Make physical gags physical: things fly off screen, crash off-screen with a shake, and bounce back in.
+- **Comparing two characters:** use `c.split()`. Show both side by side with a divider first, then `take('L'|'R')` sweeps the side being talked about over the whole screen. Come back to the split whenever the story switches between them, and `merge()` (the divider shatters) when they come together.
 - **No subtitles at the bottom. Ever.**
 - **Huge text, be creative.** Vary it every scene with `c.bigText(layer, str, opts)`, then animate it in with `c.textIn(node, at, 'pop'|'slam'|'rise'|'fade')`:
   - `mode:'behind'`: a giant word *behind* the characters (on `c.bg`). The tone-on-tone `ghost` color works best.
@@ -31,30 +33,31 @@ Pipeline: **script.txt → `tts.py` (Chatterbox) → `scenes.js` (GSAP + inline 
   - `mode:'free'`: any x, y, rotation and size (tilted words, stacked words, in front on `c.fg`).
   - Colors (`PA.TEXT_COLORS`): `ghost #C4623F`, `cream #FBEBD9`, `navy #3E4A5C`, `deep #8E3B22`, `sand #F2B48F`, `white`. Add `stroke:'cream'` for outlined text. Use 1–3 words in ALL CAPS (Anton font). Pick words that carry the *emotion* of the line; don't transcribe it.
 
-## Voice (Chatterbox, energetic happy-go-lucky narrator)
-`scripts/tts.py <projectDir>` reads `script.txt` (one narration line per row) and writes `voice.wav` and `timings.json` (start and end of each line; size the scenes and time reactions with these).
-- Delivery: clear and unhurried, about **170 words per minute**: `exaggeration 0.5` (lively but not rushed; higher values speed Chatterbox up), `cfg 0.3` (slower pacing), `temperature 0.7` (cleaner articulation), tempo ×0.82.
-- Post chain (ffmpeg): trims only leading and trailing silence (natural pauses stay), pitch +1 semitone, tempo ×0.82, mud cut, +3 dB presence at 3 kHz, de-ess, sparkle shelf, punchy compression, no reverb, loudnorm −16 LUFS.
+## Voice (Qwen3-TTS, cheerful clear narrator) — default
+`scripts/tts_qwen.py <projectDir>` reads `script.txt` (one narration line per row) and writes `voice.wav` and `timings.json` (start and end of each line).
+- Model `Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice`, speaker **`aiden`** (sunny, clear American male; `ryan` is punchier). A fixed speaker keeps the same voice on every line; `--instruct` sets the delivery (default: cheerful, energetic, happy-go-lucky, clear and a little slow). Natural pace is about 160 words per minute, so no tempo change is needed.
+- Clips are cached in `<projectDir>/.tts/`; only new or edited lines are regenerated. `--only 3,7` forces those lines (1-based).
+- Post chain (ffmpeg): trims leading/trailing silence, mud cut, presence, de-ess, gentle compression, loudnorm −16 LUFS.
+- CPU speed is about 7× real time (~25 min for a 4-minute video); a GPU is used automatically if present.
 - **Simple English, for non-native speakers:** short sentences (one idea each, about 15 words max), common everyday words, no idioms or slang ("dry up", "not my thing", "crack a problem"), no rare words (say "personality", not "temperament"). Explain any technical term right after you say it. Repeat the subject instead of using unclear pronouns.
-- Write lines upbeat and conversational, with exclamation marks ("Hey! Here's the thing!"). For a specific voice timbre, pass `--ref voice.wav` (a 5–15 s clip of an upbeat male voice you have rights to).
-- Options: `--pitch 1 --tempo 0.82 --cfg 0.3 --pause 0.45 --lead 0.1 --exaggeration 0.5 --temperature 0.7 --seed 42`.
+- Fallback engine: `scripts/tts.py` (Chatterbox; exaggeration 0.5, cfg 0.3, temperature 0.7, tempo 0.82 ≈ 170 wpm).
 
 ## Setup (once)
 ```bash
 npm i gsap @fontsource/anton @fontsource/archivo-black   # in the repo root; playwright is preinstalled (else npm i playwright)
-python3 -m venv .venv && .venv/bin/pip install chatterbox-tts "setuptools<81" soundfile
-# setuptools<81 keeps pkg_resources, which Chatterbox's watermarker (resemble-perth) needs.
+python3 -m venv .venv && .venv/bin/pip install torch==2.6.0 torchaudio==2.6.0 qwen-tts   # Qwen3-TTS (default voice)
+# optional fallback: python3 -m venv .cb && .cb/bin/pip install chatterbox-tts "setuptools<81" soundfile
 ```
-Chatterbox runs on CPU (about 30 s per short line) — GPU/MPS used automatically if present.
+
 
 ## Making a video
 1. Create `videos/<name>/script.txt` (narration lines).
-2. `.venv/bin/python .claude/skills/psychology-animation/scripts/tts.py videos/<name>`
-3. Write `videos/<name>/scenes.js`. Size each scene to its narration lines with `PA.lines(i, j)` and place actions on spoken words with `c.at(line, 'word')`. `videos/iq-vs-eq/part3-11/scenes.js` is the reference; `examples/test-5s/scenes.js` is the minimal version.
+2. `.venv/bin/python .claude/skills/psychology-animation/scripts/tts_qwen.py videos/<name>`
+3. Write `videos/<name>/scenes.js`. Size each scene to its narration lines with `PA.lines(i, j)` and place actions on spoken words with `c.at(line, 'word')`. `videos/iq-vs-eq/scenes.js` is the reference; `examples/test-5s/scenes.js` is the minimal version.
 4. `node .claude/skills/psychology-animation/scripts/respace.mjs videos/<name>` sets the silence at every scene change so every animation finishes before the scene changes (`--hold 0` adds an extra still moment if wanted). It rewrites `voice.wav` and `timings.json` in place; run it again whenever you add, merge or retime scenes.
 5. `node .claude/skills/psychology-animation/scripts/preview.mjs videos/<name>` writes `preview.png`, one frame per narration line, in a few seconds. Fix overlaps and clipped text, then preview again.
 6. `node .claude/skills/psychology-animation/scripts/render.mjs videos/<name> --out videos/<name>/video.mp4` (about 2 s of render time per second of video).
-7. Long videos can be made in parts (each with its own `script.txt`) and joined with a 0.5 s `xfade`/`acrossfade`; give the earlier part's last scene `PA.lines(i, i, 1.0)`.
+7. Prefer one project per video (one `script.txt`, one `scenes.js`), so effects like the split screen can span the story. Long videos can also be made in parts (each with its own `script.txt`) and joined with a 0.5 s `xfade`/`acrossfade`; give the earlier part's last scene `PA.lines(i, i, 1.0)`.
 
 ## scenes.js API
 ```js
@@ -78,8 +81,13 @@ Narration timing (from `timings.json`, injected as `window.TIMINGS`):
 
 Rig state (all tweenable with GSAP) is `x, y` (feet), `scale, rot (whole body, e.g. -90 to lie down), lean, headTilt, facing (-1..1, shifts the mouth), lSh, lEl, rSh, rEl, lHip, lKnee, rHip, rKnee, bob, smile (-1..1), open (0..1), mouthW, opacity`. Angles are in degrees, with 0 hanging straight down.
 
+- **Effects** (scene-local times; all deterministic):
+  - `c.burst(layer, x, y, at, { kind, n, power, spread: [deg, deg], speed, colors, grav, life })` — kinds: `confetti, spark, dust, star, heart, smoke, debris`. Angles: 0° = right, 90° = down, 270° = up.
+  - `c.shake(at, amp=30, dur=0.5)`, `c.flash(at, color, peak, dur)`, `c.ring(layer, x, y, at, { r, color, width, dur })`, `c.speedLines(layer, at, dur, { dir, n, y0, y1 })`, `c.punch(at, amount, x, y)` (quick zoom), `c.hop(man, at, height)` (jump + landing dust), `c.popIn(g, at, scale)` (prop pop with sparkles).
+  - `c.textIn(node, at, kind, false)` skips the automatic flair. Mark looping background tweens `data: 'ambient'` so scene changes don't wait for them.
+  - `c.split(o)` → `{ L, R, div, take(side, at), merge(at) }`; `L`/`R` have `bg, mid, fg` layers. Author panel content full-frame (centre x 960). Reference: the intro, Sam, difference and outro scenes in `videos/iq-vs-eq/scenes.js`.
 - **Walking:** `c.walk(man, toX, at, dur)` turns the character to face the way it walks (`facing` ±1, walk poses mirrored for leftward walks, so it never moonwalks), moves it with a walk cycle and settles into a standing pose. For custom steps (e.g. climbing stairs), mirror `POSES.walkA/walkB` angles yourself when going left. Use `facing` (-1 to 1) to make characters look at each other.
-- **Props** (`assets/props.js`, `window.PROPS`): `bulb, heart, table, clock, door, bubble (speech), face (floating head), bellCurve, splitBar, book, note, zzz, moon, bed, balance, car, stairs, bike, puzzle, chart, pause, scribble, paper`.
+- **Props** (`assets/props.js`, `window.PROPS`): `bulb, heart, table, clock, door, bubble (speech), face (floating head), bellCurve, splitBar, book, note, zzz, moon, bed, balance, car, tire, steering, stairs, bike, puzzle, chart, pause, scribble, paper`.
   - Each returns `{ g, ...parts }`.
   - Pop props in with a scale tween. Draw curves by tweening `stroke-dashoffset` from `len` to 0. Rotate parts with `svgOrigin` given in the *parent's* coordinates (a wheel at `translate(190 10)` spins with `svgOrigin: '190 10'`; `'0 0'` would make it orbit the parent's origin).
   - New props: draw them with `PA.el(tag, attrs, parent)` in navy, cream, sand or deep, in the same thick rounded style, and add them to `props.js` if they're reusable.
@@ -90,7 +98,8 @@ Timeline rules: animate only through `c.tl` at absolute times (`c.t0 + …`) so 
 - `assets/engine.js`: stage, stickman rig, poses, expressions, text, scenes, slide/cut transitions, motion blur, `PA.seek(t)`.
 - `assets/props.js`: reusable props library.
 - `assets/template.html`: page shell (render.mjs fills in GSAP, fonts, timings, engine, props and scenes).
-- `scripts/tts.py`: Chatterbox narration, the energetic voice chain, and timings.
+- `scripts/tts_qwen.py`: Qwen3-TTS narration (default), voice chain, timings.
+- `scripts/tts.py`: Chatterbox narration (fallback).
 - `scripts/render.mjs`: Playwright renders PNG frames, ffmpeg encodes them and muxes in `voice.wav`.
 - `scripts/respace.mjs`: sets the narration gaps so every animation finishes before its scene changes.
 - `scripts/preview.mjs`: contact sheet of chosen moments, without a full render.

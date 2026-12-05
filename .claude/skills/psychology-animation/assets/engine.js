@@ -43,7 +43,10 @@
   const blur = el('filter', { id: 'mblur', x: '-20%', y: '-20%', width: '140%', height: '140%', 'color-interpolation-filters': 'sRGB' }, defs);
   const blurNode = el('feGaussianBlur', { stdDeviation: '0 0' }, blur);
   el('rect', { width: W, height: H, fill: STYLE.bg }, svg);
-  const camera = el('g', { id: 'camera' }, svg);   // motion blur is applied here
+  const shakeG = el('g', { id: 'shake' }, svg);      // screen shake moves everything
+  const camera = el('g', { id: 'camera' }, shakeG);  // motion blur is applied here
+  const flashRect = el('rect', { x: -50, y: -50, width: W + 100, height: H + 100, fill: '#FFFFFF', opacity: 0 }, svg);
+  const shakeState = { amp: 0 };
 
   const master = gsap.timeline({ paused: true });
   const scenes = [];
@@ -170,6 +173,8 @@
     tl.to(man, { x: toX, duration: dur, ease: 'none' }, at);
     const n = Math.max(1, Math.round(dur / stepT)), st = dur / n;
     for (let i = 0; i < n; i++) tl.to(man, { ...mirror(i % 2 ? POSES.walkB : POSES.walkA), duration: st, ease: 'sine.inOut' }, at + i * st);
+    // little dust puffs at the feet every other step
+    for (let i = 1; i < n; i += 2) burst(tl, man.node.parentNode, fromX + (toX - fromX) * (i / n) - dir * 30 * man.scale, man.y, at + i * st, { kind: 'dust', n: 3, size: [12, 22], speed: [60, 140] });
     const { lHip, lKnee, rHip, rKnee, lSh, lEl, rSh, rEl } = POSES.stand;
     tl.to(man, { lHip, lKnee, rHip, rKnee, lSh, lEl, rSh, rEl, duration: 0.25, ease: 'sine.out' }, at + dur);
   }
@@ -203,13 +208,151 @@
     return t; // animate the <text> itself (scale/opacity/y) — its parent <g> holds the placement
   }
 
+  // ---------- effects (all deterministic: driven by the master timeline) ----------
+  const FX_COLORS = ['#FBEBD9', '#F2B48F', '#3E4A5C', '#8E3B22', '#FFFFFF'];
+  function fxRand(n) { let s = (n * 9301 + 49297) % 233280 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+  let fxSeed = 1;
+
+  // Screen shake: amp px, decaying to 0 over dur.
+  function shake(tl, at, amp = 30, dur = 0.5) {
+    tl.fromTo(shakeState, { amp }, { amp: 0, duration: dur, ease: 'power2.out', immediateRender: false }, at);
+  }
+  // Full-screen flash.
+  function flash(tl, at, color = '#FFFFFF', peak = 0.85, dur = 0.35) {
+    tl.set(flashRect, { attr: { fill: color } }, at);
+    tl.fromTo(flashRect, { attr: { opacity: peak } }, { attr: { opacity: 0 }, duration: dur, ease: 'power2.out', immediateRender: false }, at);
+  }
+  // Particle burst. kind: confetti | spark | dust | star | heart | smoke | debris
+  function burst(tl, layer, x, y, at, o = {}) {
+    const kind = o.kind || 'confetti';
+    const D = {
+      confetti: { n: 36, speed: [500, 1100], life: 1.6, grav: 1400, size: [14, 24], spread: [200, 340], drag: 1.2 },
+      spark:    { n: 16, speed: [700, 1300], life: 0.5, grav: 0, size: [26, 46], spread: [0, 360], drag: 4 },
+      dust:     { n: 10, speed: [120, 300], life: 0.8, grav: -60, size: [18, 38], spread: [150, 390], drag: 3 },
+      star:     { n: 9, speed: [250, 520], life: 0.9, grav: 200, size: [22, 40], spread: [0, 360], drag: 2.5 },
+      heart:    { n: 7, speed: [150, 320], life: 1.4, grav: -260, size: [26, 42], spread: [220, 320], drag: 2 },
+      smoke:    { n: 12, speed: [80, 260], life: 1.6, grav: -180, size: [40, 80], spread: [0, 360], drag: 2 },
+      debris:   { n: 22, speed: [700, 1400], life: 1.3, grav: 1800, size: [16, 34], spread: [180, 360], drag: 1 },
+    }[kind];
+    const c = Object.assign({}, D, o);
+    const rnd = fxRand(fxSeed++ * 7919);
+    const r = (a) => a[0] + rnd() * (a[1] - a[0]);
+    const colors = o.colors || (kind === 'smoke' || kind === 'dust' ? ['#F2B48F', '#FBEBD9'] : kind === 'heart' ? ['#FBEBD9', '#F2B48F'] : kind === 'spark' || kind === 'star' ? ['#FBEBD9', '#FFFFFF', '#F2B48F'] : FX_COLORS);
+    const g = el('g', { opacity: 0 }, layer);
+    const parts = [];
+    for (let i = 0; i < c.n; i++) {
+      const col = colors[i % colors.length], sz = r(c.size), ang = r(c.spread) * Math.PI / 180, sp = r(c.speed) * (o.power || 1);
+      let n;
+      if (kind === 'confetti' || kind === 'debris') n = el('rect', { x: -sz / 2, y: -sz / 4, width: sz, height: sz / 2, rx: 3, fill: kind === 'debris' ? (i % 2 ? '#3E4A5C' : '#8E3B22') : col }, g);
+      else if (kind === 'spark') n = el('line', { x1: -sz / 2, y1: 0, x2: sz / 2, y2: 0, stroke: col, 'stroke-width': 8, 'stroke-linecap': 'round' }, g);
+      else if (kind === 'star') n = el('path', { d: `M0 ${-sz}L${sz * .25} ${-sz * .25}L${sz} 0L${sz * .25} ${sz * .25}L0 ${sz}L${-sz * .25} ${sz * .25}L${-sz} 0L${-sz * .25} ${-sz * .25}Z`, fill: col }, g);
+      else if (kind === 'heart') n = el('path', { d: `M0 ${sz * .35}C${-sz} ${-sz * .3} ${-sz * .4} ${-sz} 0 ${-sz * .45}C${sz * .4} ${-sz} ${sz} ${-sz * .3} 0 ${sz * .35}Z`, fill: col }, g);
+      else n = el('circle', { r: sz / 2, fill: col, opacity: kind === 'smoke' ? 0.7 : 0.9 }, g);
+      parts.push({ n, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, rot: r([-720, 720]), ang: ang * 180 / Math.PI, grow: kind === 'smoke' || kind === 'dust' ? 1.8 : 1, life: c.life * (0.7 + 0.3 * rnd()) });
+    }
+    const st = { t: 0 };
+    tl.set(g, { attr: { opacity: 1 } }, at);
+    tl.fromTo(st, { t: 0 }, {
+      t: c.life, duration: c.life, ease: 'none', immediateRender: false,
+      onUpdate() {
+        parts.forEach((q) => {
+          const t = Math.min(st.t, q.life), k = c.drag, e = (1 - Math.exp(-k * t)) / k;
+          const px = x + q.vx * e, py = y + q.vy * e + 0.5 * c.grav * t * t;
+          const life = t / q.life, a = life < 0.7 ? 1 : 1 - (life - 0.7) / 0.3;
+          const sc = (kind === 'star' ? Math.sin(Math.min(1, life * 1.2) * Math.PI) : 1) * (1 + (q.grow - 1) * life);
+          const rot = kind === 'spark' ? q.ang : q.rot * t;
+          q.n.setAttribute('transform', `translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${Math.max(0.01, sc).toFixed(3)})`);
+          q.n.style.opacity = Math.max(0, a) * (kind === 'smoke' ? 0.7 : 1);
+        });
+      },
+    }, at);
+    tl.set(g, { attr: { opacity: 0 } }, at + c.life);
+    return g;
+  }
+  // Expanding shockwave ring.
+  function ring(tl, layer, x, y, at, o = {}) {
+    const c = el('circle', { cx: x, cy: y, r: 10, fill: 'none', stroke: o.color || '#FBEBD9', 'stroke-width': o.width || 14, opacity: 0 }, layer);
+    tl.fromTo(c, { attr: { r: 10, opacity: 0.9, 'stroke-width': o.width || 14 } }, { attr: { r: o.r || 220, opacity: 0, 'stroke-width': 2 }, duration: o.dur || 0.55, ease: 'power2.out', immediateRender: false }, at);
+    return c;
+  }
+  // Speed lines streaking across the frame (dir 1 = moving right).
+  function speedLines(tl, layer, at, dur = 1, o = {}) {
+    const rnd = fxRand(fxSeed++ * 104729), dir = o.dir || 1, n = o.n || 14;
+    const g = el('g', { opacity: 0 }, layer);
+    tl.set(g, { attr: { opacity: 1 } }, at);
+    for (let i = 0; i < n; i++) {
+      const y = (o.y0 ?? 80) + rnd() * ((o.y1 ?? 1000) - (o.y0 ?? 80)), len = 160 + rnd() * 320;
+      const ln = el('line', { x1: 0, y1: y, x2: len, y2: y, stroke: o.color || '#FBEBD9', 'stroke-width': 6 + rnd() * 6, 'stroke-linecap': 'round', opacity: 0.55 }, g);
+      const d0 = rnd() * dur * 0.6;
+      tl.fromTo(ln, { x: dir > 0 ? -len - 50 : W + 50 }, { x: dir > 0 ? W + 50 : -len - 50, duration: 0.35 + rnd() * 0.25, ease: 'none', immediateRender: false, repeat: Math.max(0, Math.floor((dur - d0) / 0.5) - 1) }, at + d0);
+    }
+    tl.set(g, { attr: { opacity: 0 } }, at + dur);
+    return g;
+  }
+
+  // centre of a node's bounding box, in its parent's coordinates
+  function center(n) {
+    const b = n.getBBox(), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+    const tr = n.transform && n.transform.baseVal.consolidate();
+    if (!tr) return [cx, cy];
+    const m = tr.matrix; return [m.a * cx + m.c * cy + m.e, m.b * cx + m.d * cy + m.f];
+  }
+
+  // ---------- split screen ----------
+  // c.split(o) -> { L, R, div, take(side, at, d), merge(at) }. Two panels with a cream divider; each panel has
+  // bg/mid/fg layers whose content is authored full-frame (centre x = 960) and shown centred in its half.
+  // take('L'|'R', at) sweeps one side over the whole screen (its content slides to the true centre);
+  // merge(at) shatters the divider and shows both panels' content full-frame (still offset by -480/+480).
+  // o.at: when the divider drops in (default 0.05); o.tintL / o.tintR: panel background colours.
+  let splitN = 0;
+  function splitScreen(c, o = {}) {
+    const id = 'split' + splitN++;
+    const defs = el('defs', {}, c.bg);
+    const rl = el('rect', { x: -400, y: -400, width: 1360, height: H + 800 }, el('clipPath', { id: id + 'L' }, defs));
+    const rr = el('rect', { x: 960, y: -400, width: 1360, height: H + 800 }, el('clipPath', { id: id + 'R' }, defs));
+    const panel = (clip, dx, tint) => {
+      const outer = el('g', { 'clip-path': `url(#${clip})` }, c.mid);
+      const inner = el('g', { transform: `translate(${dx} 0)` }, outer);
+      const bgRect = el('rect', { x: -1200, y: -400, width: 4320, height: H + 800, fill: tint }, inner);
+      return { bgRect, inner, bg: el('g', {}, inner), mid: el('g', {}, inner), fg: el('g', {}, inner) };
+    };
+    const L = panel(id + 'L', -480, o.tintL || '#D27052'), Rp = panel(id + 'R', 480, o.tintR || '#DE8160');
+    const div = el('g', { transform: 'translate(960 0)' }, c.fg);
+    el('rect', { x: -5, y: -60, width: 22, height: H + 120, fill: '#3E4A5C', opacity: 0.35 }, div);
+    el('rect', { x: -11, y: -60, width: 22, height: H + 120, rx: 11, fill: '#FBEBD9' }, div);
+    const tl = c.tl, T = (at) => c.t0 + at;
+    // divider drops in
+    tl.fromTo(div, { scaleY: 0, svgOrigin: '960 0' }, { scaleY: 1, svgOrigin: '960 0', duration: 0.45, ease: 'power3.out', immediateRender: true }, T(o.at ?? 0.05));
+    const take = (side, at, d = 0.8) => {
+      const e = 'power3.inOut', L1 = side === 'L';
+      tl.to(rl, { attr: L1 ? { width: 2720 } : { width: 0 }, duration: d, ease: e }, T(at));
+      tl.to(rr, { attr: L1 ? { x: 2320, width: 0 } : { x: -400, width: 2720 }, duration: d, ease: e }, T(at));
+      tl.to(L.inner, { x: L1 ? 0 : -1440, duration: d, ease: e }, T(at));
+      tl.to(Rp.inner, { x: L1 ? 1440 : 0, duration: d, ease: e }, T(at));
+      tl.to(div, { x: L1 ? 2000 : -80, duration: d, ease: e }, T(at));
+      c.speedLines(c.fg, at, d * 0.9, { dir: L1 ? 1 : -1, n: 10 });
+    };
+    const merge = (at) => {
+      c.flash(at, '#FFFFFF', 0.6, 0.3); c.shake(at, 30, 0.5);
+      c.burst(c.fg, 960, 300, at, { kind: 'debris', n: 14, colors: ['#FBEBD9'] });
+      c.burst(c.fg, 960, 750, at, { kind: 'debris', n: 14, colors: ['#FBEBD9'] });
+      tl.to(div, { opacity: 0, duration: 0.1 }, T(at));
+      tl.to([L.bgRect, Rp.bgRect], { opacity: 0, duration: 0.15 }, T(at));   // panel tints vanish so both sides show
+      tl.to(rl, { attr: { width: 2720 }, duration: 0.01 }, T(at));
+      tl.to(rr, { attr: { x: -400, width: 2720 }, duration: 0.01 }, T(at));
+    };
+    return { L, R: Rp, div, take, merge };
+  }
+
   // ---------- scenes ----------
   // scene(dur, {transition:'slide'|'fade'|'cut', dir:[dx,dy]}, build(ctx))
   // No hard length cap, but something must change (motion / text / expression) every 2–4 s.
   function scene(duration, opts, build) {
     const root = el('g', { opacity: scenes.length ? 0 : 1 }, camera);
-    const bg = el('g', {}, root), mid = el('g', {}, root), fg = el('g', {}, root);
-    scenes.push({ duration, opts: opts || {}, build, root, bg, mid, fg, firstLine: pendingLine });
+    const kb = el('g', {}, root);        // slow push-in for the whole scene (ambient)
+    const punchG = el('g', {}, kb);      // quick punch-in zooms on key moments
+    const bg = el('g', {}, punchG), mid = el('g', {}, punchG), fg = el('g', {}, punchG);
+    scenes.push({ duration, opts: opts || {}, build, root, kb, punchG, bg, mid, fg, firstLine: pendingLine });
     pendingLine = null;
   }
 
@@ -226,19 +369,59 @@
     let t = 0;
     scenes.forEach((sc, i) => {
       const ctx = {
-        bg: sc.bg, mid: sc.mid, fg: sc.fg, tl: master, t0: t, dur: sc.duration, W, H, POSES, EXPR,
+        bg: sc.bg, mid: sc.mid, fg: sc.fg, root: sc.root, tl: master, t0: t, dur: sc.duration, W, H, POSES, EXPR,
         stickman: (p, opt) => rig(stickman(p, opt)),
         bigText,
         expr: (man, name, at, d) => expr(master, man, name, t + at, d),
         at: (i, sub, off) => cue(i, sub, off) - t,          // local time of a narration cue
         walk: (man, toX, at, d, stepT) => walk(master, man, toX, t + at, d, stepT),
         idle: (man, at = 0, d = sc.duration, amp, period) => idle(master, man, t + at, d, amp, period),
-        // pop/slam text in at a local time
-        textIn: (node, at, kind = 'pop') => {
+        // pop/slam text in at a local time ('slam' also gives a small screen shake)
+        textIn: (node, at, kind = 'pop', fx) => {
           const from = { pop: { scale: 0.6, opacity: 0 }, rise: { y: 80, opacity: 0 }, slam: { scale: 1.6, opacity: 0 }, fade: { opacity: 0 } }[kind];
           master.fromTo(node, { ...from, transformOrigin: '50% 50%' }, { scale: 1, y: 0, opacity: 1, duration: 0.45, ease: kind === 'fade' ? 'sine.out' : 'back.out(1.8)', immediateRender: true }, t + at);
+          // automatic flair at the word's position (o.fx === false to skip)
+          const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(node.parentNode.getAttribute('transform') || '');
+          if (fx !== false && m) {
+            const x = +m[1], y = +m[2], layer = node.parentNode.parentNode;
+            if (kind === 'slam') { shake(master, t + at + 0.12, 14, 0.4); ring(master, layer, x, y, t + at + 0.12, { r: 320 }); burst(master, layer, x, y, t + at + 0.12, { kind: 'star', n: 8, power: 1.6 }); }
+            if (kind === 'pop') burst(master, layer, x, y, t + at + 0.1, { kind: 'star', n: 5 });
+          }
+        },
+        // pop a prop in (scale from 0) with sparkles at its centre
+        popIn: (g, at, s = 1, fx = true) => {
+          master.fromTo(g, { scale: 0, transformOrigin: '50% 50%' }, { scale: s, duration: 0.4, ease: 'back.out(2.5)', immediateRender: true }, t + at);
+          if (fx) { const p = center(g); burst(master, g.parentNode, p[0], p[1], t + at + 0.1, { kind: 'star', n: 6 }); }
+        },
+        // effects (times are scene-local)
+        shake: (at, amp, d) => shake(master, t + at, amp, d),
+        flash: (at, color, peak, d) => flash(master, t + at, color, peak, d),
+        burst: (layer, x, y, at, o) => burst(master, layer, x, y, t + at, o),
+        ring: (layer, x, y, at, o) => ring(master, layer, x, y, t + at, o),
+        speedLines: (layer, at, d, o) => speedLines(master, layer, t + at, d, o),
+        // quick zoom punch toward (x, y)
+        punch: (at, amount = 0.08, x = W / 2, y = H / 2) => {
+          master.fromTo(sc.punchG, { scale: 1 }, { scale: 1 + amount, svgOrigin: `${x} ${y}`, duration: 0.12, ease: 'power2.out', immediateRender: false }, t + at);
+          master.to(sc.punchG, { scale: 1, svgOrigin: `${x} ${y}`, duration: 0.5, ease: 'power2.inOut' }, t + at + 0.12);
+        },
+        // character hop with squash and a dust puff on landing
+        hop: (man, at, height = 90, d = 0.45) => {
+          master.to(man, { y: `-=${height}`, duration: d / 2, ease: 'power2.out', yoyo: true, repeat: 1 }, t + at);
+          master.to(man, { lKnee: -40, rKnee: -40, lHip: 30, rHip: -30, duration: d / 2, ease: 'sine.out', yoyo: true, repeat: 1 }, t + at);
+          burst(master, man.node.parentNode, man._planX ?? man.x, man.y, t + at + d, { kind: 'dust', n: 6 });
         },
       };
+      ctx.split = (o) => splitScreen(ctx, o);
+      if (sc.opts.motion !== false) {
+        // slow push-in so no frame is ever fully still
+        master.fromTo(sc.kb, { scale: 1 }, { scale: 1.04, svgOrigin: `${W / 2} ${H / 2}`, duration: sc.duration + SLIDE, ease: 'none', immediateRender: true, data: 'ambient' }, Math.max(0, t - SLIDE / 2));
+        // drifting dust motes
+        const rnd = fxRand(i * 31 + 5);
+        for (let k = 0; k < 14; k++) {
+          const m = el('circle', { cx: rnd() * W, cy: rnd() * H, r: 4 + rnd() * 7, fill: '#FBEBD9', opacity: 0.12 + rnd() * 0.2 }, sc.bg);
+          master.to(m, { x: (rnd() - 0.5) * 160, y: -60 - rnd() * 120, duration: sc.duration + SLIDE, ease: 'sine.inOut', data: 'ambient' }, Math.max(0, t - SLIDE / 2));
+        }
+      }
       // every tween the scene adds must finish before the scene changes; tweens marked
       // data:'ambient' (idle breathing, spinning wheels...) may keep running through the transition
       const before = new Set(master.getChildren(false, true, true));
@@ -301,6 +484,9 @@
 
   function draw() {
     rigs.forEach((m) => m.render());
+    const tt = master.time(), a = shakeState.amp;
+    if (a > 0.3) shakeG.setAttribute('transform', `translate(${(a * (Math.sin(tt * 97) * 0.6 + Math.sin(tt * 61) * 0.4)).toFixed(1)} ${(a * (Math.sin(tt * 83) * 0.6 + Math.sin(tt * 47) * 0.4)).toFixed(1)}) rotate(${(a * 0.03 * Math.sin(tt * 71)).toFixed(2)} ${W / 2} ${H / 2})`);
+    else shakeG.removeAttribute('transform');
     const maxBlur = 140; // px at peak camera speed (strong drag)
     const bx = cam.vx * maxBlur, by = cam.vy * maxBlur;
     if (bx + by > 0.5) { blurNode.setAttribute('stdDeviation', `${bx.toFixed(1)} ${by.toFixed(1)}`); camera.setAttribute('filter', 'url(#mblur)'); }
@@ -328,5 +514,5 @@
 
   function seek(t) { master.seek(t, false); draw(); }
 
-  window.PA = { cue, lines, TIMINGS, W, H, STYLE, TEXT_COLORS, POSES, EXPR, scene, build, seek, master, stickman, bigText, el };
+  window.PA = { center, burst, shake, flash, ring, speedLines, cue, lines, TIMINGS, W, H, STYLE, TEXT_COLORS, POSES, EXPR, scene, build, seek, master, stickman, bigText, el };
 })();

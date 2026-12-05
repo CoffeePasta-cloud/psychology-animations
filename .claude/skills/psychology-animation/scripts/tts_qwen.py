@@ -62,13 +62,17 @@ def check(path, want):
     audio, _ = librosa.effects.trim(audio, top_db=40)   # leading silence would count as part of the first word
     segs, _ = asr.transcribe(audio, word_timestamps=True, language='en')
     words = [w for s in segs for w in s.words]
-    norm = lambda s: re.sub(r'[^a-z0-9 ]', '', s.lower().replace('-', ' ')).split()
-    got = ' '.join(w.word for w in words)
-    if norm(got) != norm(want): return False, f'heard "{got.strip()}"'
+    NUM = {'0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four', '5': 'five', '6': 'six', '7': 'seven', '8': 'eight',
+           '9': 'nine', '10': 'ten', '30': 'thirty', '50': 'fifty', '85': 'eightyfive', '100': 'onehundred', '115': 'onehundredfifteen'}
+    # compare letters only: "10"/"ten", "co-worker"/"coworker" and punctuation don't count as mistakes
+    norm = lambda s: ''.join(NUM.get(t, t) for t in re.findall(r'[a-z]+|[0-9]+', s.lower().replace("'", '')))
+    got = ' '.join(w.word.strip() for w in words)
+    if norm(got) != norm(want): return False, f'heard "{got}"'
     for w in words:
         if w.probability < 0.45: return False, f'unclear "{w.word.strip()}" ({w.probability:.2f})'
         core = re.sub(r'[^a-z]', '', w.word.lower())
-        if 0 < len(core) <= 3 and w.end - w.start > 0.45: return False, f'dragged "{w.word.strip()}" ({w.end - w.start:.2f}s)'
+        # short words in the middle of a sentence only: words before . , ? ! are naturally longer
+        if 0 < len(core) <= 3 and not re.search(r'[.,?!:;]$', w.word.strip()) and w.end - w.start > 0.45: return False, f'dragged "{w.word.strip()}" ({w.end - w.start:.2f}s)'
     return True, ''
 
 if todo:

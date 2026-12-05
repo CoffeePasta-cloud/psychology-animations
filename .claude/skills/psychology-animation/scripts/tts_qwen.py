@@ -17,7 +17,7 @@ How the voice is made (all cached in <projectDir>/.tts/, gitignored):
      `pip install faster-whisper`; skipped with --no-check.
 Only new or edited lines are generated; --only 3,7 forces those lines (1-based).
 """
-import argparse, json, os, re, subprocess
+import argparse, json, os, re, subprocess, sys
 import numpy as np
 import soundfile as sf
 
@@ -37,6 +37,8 @@ ap.add_argument('--seed', type=int, default=42)
 ap.add_argument('--tries', type=int, default=4)
 ap.add_argument('--only', default='')
 ap.add_argument('--no-check', action='store_true')
+ap.add_argument('--batch', type=int, default=6, help='lines per worker process (memory grows per line on CPU)')
+ap.add_argument('--worker', action='store_true', help=argparse.SUPPRESS)
 a = ap.parse_args()
 
 lines = [l.strip() for l in open(os.path.join(a.proj, 'script.txt')) if l.strip()]
@@ -44,7 +46,19 @@ cache = os.path.join(a.proj, '.tts'); os.makedirs(cache, exist_ok=True)
 clip = lambda i: os.path.join(cache, f'{i:03d}.wav')
 txt = lambda i: os.path.join(cache, f'{i:03d}.txt')
 only = {int(x) for x in a.only.split(',') if x}
-todo = [i for i in range(len(lines)) if (i + 1) in only or not os.path.exists(clip(i)) or open(txt(i)).read() != lines[i]]
+todo = [i for i in range(len(lines)) if (i + 1) in only or not os.path.exists(clip(i)) or not os.path.exists(txt(i))
+        or open(txt(i)).read() != lines[i]]
+
+# Generate in small batches, each in a fresh worker process, so memory is released between batches.
+if todo and not a.worker and len(todo) > a.batch:
+    passthru = [x for x in sys.argv[1:] if not x.startswith('--only')]
+    if '--only' in passthru: k = passthru.index('--only'); del passthru[k:k + 2]
+    for k in range(0, len(todo), a.batch):
+        chunk = ','.join(str(i + 1) for i in todo[k:k + a.batch])
+        subprocess.run([sys.executable, '-u', os.path.abspath(__file__), *passthru, '--worker', '--only', chunk], check=True)
+    todo = []
+elif a.worker:
+    pass
 
 asr = None
 def check(path, want):
@@ -105,7 +119,10 @@ if todo:
             if ok: break
             print(f'    line {i + 1} try {k + 1}: {why} -> retry', flush=True)
         open(txt(i), 'w').write(lines[i])
+        import gc; gc.collect()
         print(f'[{i + 1}/{len(lines)}] {lines[i]}' + ('' if ok else f'   (still flagged: {why})'), flush=True)
+
+if a.worker: sys.exit(0)
 
 # clean voice chain: trim edges, mud cut, presence, de-ess, gentle compression
 chain = ','.join([

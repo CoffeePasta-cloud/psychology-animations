@@ -1,6 +1,6 @@
 # IQ vs EQ: script (draft 2)
 
-> **Final narration is the simplified version** (plain English for non-native speakers) in `part1-2/script.txt` and `part3-11/script.txt`, one line per row. This draft keeps the on-screen notes and sources.
+> **Final narration is the simplified version** (plain English for non-native speakers) in `script.txt`, one line per row. This draft keeps the on-screen notes and sources.
 
 Narrator: energetic, happy-go-lucky. About 510 words, roughly 3.5 minutes.
 [Brackets] = what's on screen. **BIG TEXT** = the huge word on screen.

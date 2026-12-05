@@ -330,6 +330,7 @@
       tl.to(L.inner, { x: L1 ? 0 : -1440, duration: d, ease: e }, T(at));
       tl.to(Rp.inner, { x: L1 ? 1440 : 0, duration: d, ease: e }, T(at));
       tl.to(div, { x: L1 ? 2000 : -80, duration: d, ease: e }, T(at));
+      tl.to((L1 ? L : Rp).bgRect, { attr: { fill: STYLE.bg }, duration: d, ease: 'sine.inOut' }, T(at));   // winner's tint fades to the normal background
       c.speedLines(c.fg, at, d * 0.9, { dir: L1 ? 1 : -1, n: 10 });
     };
     const merge = (at) => {

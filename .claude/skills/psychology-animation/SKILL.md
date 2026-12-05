@@ -1,6 +1,6 @@
 ---
 name: psychology-animation
-description: Make 2D stickman explainer animations for psychology YouTube videos (16:9, 1920x1080, Claude-orange background, thick navy-gray exit-sign stickmen with a detached head and a white mouth only, energetic Chatterbox narrator, GSAP + inline SVG, long eased camera slides or hard cuts with motion blur, huge creative typography). Use when asked for a psychology video, explainer animation, stickman animation, or a scene/cut for this channel.
+description: Make 2D stickman explainer animations for psychology YouTube videos (16:9, 1920x1080, detailed warm-orange sets (office, classroom, park...), thick light-colored outlined stickmen with a detached head and a mouth only, neckties with cloth physics, energetic Chatterbox narrator, GSAP + inline SVG, long eased camera slides or hard cuts with motion blur, huge creative typography). Use when asked for a psychology video, explainer animation, stickman animation, or a scene/cut for this channel.
 ---
 
 # Psychology stickman animation
@@ -9,14 +9,14 @@ Pipeline: **script.txt → `tts.py` (Chatterbox) → `scenes.js` (GSAP + inline 
 
 ## Style rules (always)
 - **Format:** 16:9, 1920×1080, 30 fps, H.264 + AAC.
-- **Background:** plain Claude orange `#D97757`. Nothing else in the background except huge text.
-- **Stickman:** `#3E4A5C` (dark gray with a hint of navy, never near-black). Thick, rounded pictogram style: torso, arms and legs are all the **same thickness (40 px)** with round caps. The **torso is drawn in front**, with arms and legs behind it. **Head detached** with a small 10 px gap above the torso.
-- **Face: no eyes, only a white mouth.** The stickman **never talks** (no lip-sync); the voice is an off-screen narrator. The character reacts by **changing expression**: `c.expr(man, 'grin', at)`.
-  - Closed mouths are a **curved white line**: `neutral, happy, sad, worried, unsure`.
+- **Background: a detailed set in every scene.** `BACKDROPS.<set>(c.bg)` (or `(sp.L.bg)` / `(sp.R.bg)` in a split) draws a full room or outdoor place under everything else, in warm Claude-orange tones: `office, meeting, breakroom, lobby, classroom, library, living, bedroom, street, park`. Pick the place the line is about (story at work: office/meeting/breakroom/lobby; learning: classroom/library; feelings and family: living/bedroom; activity: park/street). Interiors: wall down to y 930, floor below; characters stand at y 1010. Options: `{ flip, seed, dim, haze }`, `classroom { board: 'blank' }` (when you draw on the board), `bedroom { bed: false, moon: false }` (when the scene brings its own bed/moon), `street { ground: 985 }` (road top, for vehicles).
+- **Stickman: light colors with a dark outline** (`#2E3542`, drawn as one merged silhouette). Colors are `PA.CHAR_COLORS` (`sky, mint, lilac, butter, rose, aqua, cloud`). Give each lead one fixed color for the whole video (e.g. `{ color: CC.sky }`); anyone without a color gets the next one from the cast cycle, so crowds are mixed. Light bodies get a dark mouth automatically. **Neckties:** `c.stickman(p, { tie: '#D9534F' })` adds a tie simulated with 2D verlet cloth physics: it swings on walks, hops, leans and falls (camera slides don't move it). Give office leads a tie each in their own color. Thick, rounded pictogram style: torso, arms and legs are all the **same thickness (40 px)** with round caps. The **torso is drawn in front**, with arms and legs behind it. **Head detached** with a small 10 px gap above the torso.
+- **Face: no eyes, only a mouth.** The stickman **never talks** (no lip-sync); the voice is an off-screen narrator. The character reacts by **changing expression**: `c.expr(man, 'grin', at)`.
+  - Closed mouths are a **curved line**: `neutral, happy, sad, worried, unsure`.
   - `surprised` and `shocked` are a **perfect oval**.
   - `grin` and `laugh` are an open D-shaped smile.
   - Pair each expression change with a pose change.
-- Characters are big: `scale ≈ 1.3–1.5` (~65% of frame height) for the main one; 0.8–1.0 for secondary ones (a variant color like `#4A576B` is fine).
+- Characters are big: `scale ≈ 1.3–1.5` (~65% of frame height) for the main one; 0.8–1.0 for secondary ones.
 - **Animations finish before every scene change, and the wait after the narration is at most 0.5 s.** The fade or slide never starts while anything in the scene is still animating, and `respace.mjs` warns about any scene that keeps animating more than 0.5 s after its narration: start that animation earlier, shorten it, or mark looping/decorative motion `data: 'ambient'`. Particle bursts block a scene change only for their first 0.4 s. The engine records when each scene's last tween ends, and `respace.mjs` widens the narration gap only as much as needed (minimum: fade 0.45 s, slide 0.7 s). Looping background motion (idle breathing, spinning wheels) is marked `data: 'ambient'` and may run through the transition; don't tie other tweens to `c.dur`.
 - **Pacing:** there's no maximum scene length, but **something must change every 2–4 s**: a pose, an expression, text appearing, a prop, or a cut. Never leave a still frame longer than 4 s. `c.idle(man)` adds constant breathing motion.
 - **Transitions:**
@@ -27,7 +27,7 @@ Pipeline: **script.txt → `tts.py` (Chatterbox) → `scenes.js` (GSAP + inline 
 - **Comparing two characters:** use `c.split()`. Show both side by side with a divider first, then `take('L'|'R')` sweeps the side being talked about over the whole screen. Come back to the split whenever the story switches between them, and `merge()` (the divider shatters) when they come together.
 - **No subtitles at the bottom. Ever.**
 - **Huge text, be creative.** Vary it every scene with `c.bigText(layer, str, opts)`, then animate it in with `c.textIn(node, at, 'pop'|'slam'|'rise'|'fade')`:
-  - `mode:'behind'`: a giant word *behind* the characters (on `c.bg`). The tone-on-tone `ghost` color works best.
+  - `mode:'behind'`: a giant word *behind* the characters (on `c.bg`), usually `ghost`. Every big word gets a thick outline under its fill so it reads over the sets (`PA.STYLE.textOutline`, or `{ outline: false }` per word); with outlines on, `ghost` renders as a sand word with a dark outline.
   - `mode:'top'`: a headline at the top of the frame.
   - `mode:'side'`: rotated 90° (`rot:-90` or `90`) along the left or right edge.
   - `mode:'free'`: any x, y, rotation and size (tilted words, stacked words, in front on `c.fg`).
@@ -98,6 +98,7 @@ Timeline rules: animate only through `c.tl` at absolute times (`c.t0 + …`) so 
 ## Files
 - `assets/engine.js`: stage, stickman rig, poses, expressions, text, scenes, slide/cut transitions, motion blur, `PA.seek(t)`.
 - `assets/props.js`: reusable props library.
+- `assets/backdrops.js`: detailed scene sets (`window.BACKDROPS`).
 - `assets/template.html`: page shell (render.mjs fills in GSAP, fonts, timings, engine, props and scenes).
 - `scripts/tts_qwen.py`: Qwen3-TTS narration (default), voice chain, timings.
 - `scripts/tts.py`: Chatterbox narration (fallback).

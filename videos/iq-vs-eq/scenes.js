@@ -7,6 +7,9 @@ const fadeIn = (c, g, at, d = 0.4) => c.tl.fromTo(g, { opacity: 0 }, { opacity: 
 const pose = (c, man, P, at, d = 0.4, ease = 'back.out(1.6)') => c.tl.to(man, { ...P, duration: d, ease }, c.t0 + at);
 
 const { POSES } = PA;
+// Alex and Sam keep one light color and a necktie each; everyone else gets a color from the cast cycle
+const CC = PA.CHAR_COLORS, BD = BACKDROPS;
+const ALEX = { color: CC.sky, tie: '#D9534F' }, SAM = { color: CC.mint, tie: '#3F6FD8' };
 
 { // ── PART 1–2: Alex ──
 const { POSES, el, TEXT_COLORS: C } = PA;
@@ -32,12 +35,13 @@ const table = (p, x, y, w) => {
 // 1 "The first one is Alex. Alex is a genius."   -> Alex's side takes over the screen
 PA.scene(PA.lines(0, 1), {}, (c) => {
   const sp = c.split();
+  BD['office'](sp.L.bg); BD['office'](sp.R.bg);
   const img = c.bigText(c.fg, 'IMAGINE...', { mode: 'free', color: 'cream', x: 960, y: 140, size: 150, rot: -3 });
   const mon = c.bigText(c.fg, 'MONDAY 9:00', { mode: 'free', color: 'navy', x: 960, y: 290, size: 80, rot: 2 });
   const lA = c.bigText(sp.L.bg, 'ALEX', { mode: 'behind', color: 'ghost', size: 300, y: 560 });
   const lS = c.bigText(sp.R.bg, 'SAM', { mode: 'behind', color: 'ghost', size: 300, y: 560 });
-  const alex = c.stickman(sp.L.mid, { x: 300, y: 1010, scale: 1.1, expr: 'neutral' });
-  const sam = c.stickman(sp.R.mid, { x: 1620, y: 1010, scale: 1.1, expr: 'neutral', color: K.ALT });
+  const alex = c.stickman(sp.L.mid, { ...ALEX, x: 300, y: 1010, scale: 1.1, expr: 'neutral' });
+  const sam = c.stickman(sp.R.mid, { ...SAM, x: 1620, y: 1010, scale: 1.1, expr: 'neutral' });
   c.textIn(img, 0.15, 'slam');
   c.walk(alex, 960, 0.3, 1.5); c.walk(sam, 960, 0.3, 1.5);
   c.idle(alex, 1.9, c.dur - 1.9); c.idle(sam, 1.9, 3);
@@ -65,6 +69,7 @@ PA.scene(PA.lines(0, 1), {}, (c) => {
 
 // ── 3. "Alex can crack in ten minutes a problem that takes everyone else a week."
 PA.scene(PA.lines(2), { transition: 'fade' }, (c) => {
+  BD['office'](c.bg);
   // clock
   const clock = el('g', { transform: 'translate(930 330)' }, c.mid);
   el('circle', { r: 120, fill: CREAM, stroke: NAVY, 'stroke-width': 18 }, clock);
@@ -74,9 +79,9 @@ PA.scene(PA.lines(2), { transition: 'fade' }, (c) => {
   c.tl.fromTo(hour, { rotation: 0, svgOrigin: '0 0' }, { rotation: 60, svgOrigin: '0 0', duration: 1.4, ease: 'power2.inOut' }, c.t0 + 0.2);
   const ten = c.bigText(c.bg, '10 MIN', { mode: 'free', color: 'deep', x: 930, y: 560, size: 130, rot: -4 });
   const week = c.bigText(c.bg, '1 WEEK', { mode: 'free', color: 'ghost', x: 1520, y: 300, size: 240, rot: 6 });
-  const alex = c.stickman(c.mid, { x: 560, y: 1010, scale: 1.1, expr: 'neutral', ...POSES.think });
-  const o1 = c.stickman(c.mid, { x: 1380, y: 1010, scale: 1.05, expr: 'neutral', color: ALT });
-  const o2 = c.stickman(c.mid, { x: 1660, y: 1010, scale: 1.05, expr: 'neutral', color: ALT });
+  const alex = c.stickman(c.mid, { ...ALEX, x: 560, y: 1010, scale: 1.1, expr: 'neutral', ...POSES.think });
+  const o1 = c.stickman(c.mid, { x: 1380, y: 1010, scale: 1.05, expr: 'neutral' });
+  const o2 = c.stickman(c.mid, { x: 1660, y: 1010, scale: 1.05, expr: 'neutral' });
   c.idle(alex); c.idle(o1, 0, c.dur, 5, 1.4); c.idle(o2, 0, c.dur, 5, 1.8);
   c.textIn(ten, c.at(2, 'ten'), 'pop');
   c.tl.to(alex, { ...POSES.cheer, headTilt: 0, duration: 0.4, ease: 'back.out(2)' }, c.t0 + c.at(2, 'minutes'));
@@ -92,11 +97,12 @@ PA.scene(PA.lines(2), { transition: 'fade' }, (c) => {
 
 // ── 4. "Then, in the team meeting, a coworker shares an idea, and Alex says, 'That's a dumb idea.'"
 PA.scene(PA.lines(3), { transition: 'slide' }, (c) => {
+  BD['meeting'](c.bg);
   const meet = c.bigText(c.bg, 'TEAM MEETING', { mode: 'top', color: 'cream', size: 120, y: 110 });
   const dumb = c.bigText(c.bg, '"DUMB."', { mode: 'behind', color: 'deep', size: 470, y: 430 });
   table(c.bg, 960, 760, 560);
-  const alex = c.stickman(c.mid, { x: 520, y: 1010, scale: 1.25, expr: 'neutral', facing: 1 });
-  const cw = c.stickman(c.mid, { x: 1400, y: 1010, scale: 1.2, expr: 'happy', facing: -1, color: ALT });
+  const alex = c.stickman(c.mid, { ...ALEX, x: 520, y: 1010, scale: 1.25, expr: 'neutral', facing: 1 });
+  const cw = c.stickman(c.mid, { x: 1400, y: 1010, scale: 1.2, expr: 'happy', facing: -1 });
   c.idle(alex); c.idle(cw, 0, c.dur, 6, 1.3);
   c.textIn(meet, 0.2, 'rise');
   // coworker shares an idea (~10.9 s)
@@ -118,10 +124,11 @@ PA.scene(PA.lines(3), { transition: 'slide' }, (c) => {
 
 // ── 5. "The room goes quiet. After that, people stop sharing ideas with Alex, and the lunch invites dry up."
 PA.scene(PA.lines(4), { transition: 'fade' }, (c) => {
+  BD['breakroom'](c.bg);
   const sil = c.bigText(c.bg, 'SILENCE', { mode: 'side', color: 'sand', x: 1720, size: 260, rot: 90 });
   const lunch = c.bigText(c.bg, 'NO LUNCH INVITES', { mode: 'free', color: 'ghost', x: 820, y: 230, size: 130, rot: -3 });
-  const alex = c.stickman(c.mid, { x: 520, y: 1010, scale: 1.25, expr: 'neutral', facing: 1 });
-  const ws = [900, 1130, 1360].map((x, i) => c.stickman(c.mid, { x, y: 1010, scale: 1.05, color: ALT, expr: 'unsure', facing: -1 }));
+  const alex = c.stickman(c.mid, { ...ALEX, x: 520, y: 1010, scale: 1.25, expr: 'neutral', facing: 1 });
+  const ws = [900, 1130, 1360].map((x, i) => c.stickman(c.mid, { x, y: 1010, scale: 1.05, expr: 'unsure', facing: -1 }));
   c.idle(alex);
   c.textIn(sil, 0.25, 'fade');
   c.expr(alex, 'unsure', c.at(4, 'quiet'));
@@ -135,6 +142,7 @@ PA.scene(PA.lines(4), { transition: 'fade' }, (c) => {
 
 // ── 6. "When a team-lead job opens up, Alex doesn't get it, and has no idea why."
 PA.scene(PA.lines(5, 5, 1.0), { transition: 'slide' }, (c) => {
+  BD['office'](c.bg);
   const why = c.bigText(c.bg, 'WHY?', { mode: 'behind', color: 'cream', size: 520, x: 1180, y: 430 });
   // door with a sign
   const door = el('g', {}, c.mid);
@@ -144,7 +152,7 @@ PA.scene(PA.lines(5, 5, 1.0), { transition: 'slide' }, (c) => {
   const sign = el('text', { x: 420, y: 284, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'Anton', 'font-size': 44, fill: NAVY, 'letter-spacing': 2 }, door);
   sign.textContent = 'TEAM LEAD';
   c.tl.fromTo(panel, { scaleX: 0.15, transformOrigin: '0% 50%' }, { scaleX: 1, duration: 0.35, ease: 'power3.in', immediateRender: true }, c.t0 + c.at(5, "doesn't")); // door slams shut
-  const alex = c.stickman(c.mid, { x: 1180, y: 1010, scale: 1.35, expr: 'happy', facing: -1 });
+  const alex = c.stickman(c.mid, { ...ALEX, x: 1180, y: 1010, scale: 1.35, expr: 'happy', facing: -1 });
   c.idle(alex);
   c.tl.to(alex, { ...POSES.point, lSh: -95, lean: 4, duration: 0.35 }, c.t0 + 0.4);  // reaches toward the door
   c.expr(alex, 'surprised', c.at(5, "doesn't", 0.35));
@@ -166,10 +174,11 @@ const { lines } = PA;
 // 0 "Now meet Sam. Sam was an average student. Sam was never good at math."
 PA.scene(lines(6), { transition: 'fade' }, (c) => {
   const sp = c.split({ at: 0 });
+  BD['office'](sp.L.bg); BD['classroom'](sp.R.bg);
   const lA = c.bigText(sp.L.bg, 'ALEX', { mode: 'behind', color: 'ghost', size: 300, y: 560 });
   const lS = c.bigText(sp.R.bg, 'SAM', { mode: 'behind', color: 'ghost', size: 300, y: 560 });
-  const alex = c.stickman(sp.L.mid, { x: 960, y: 1010, scale: 1.1, expr: 'sad', ...POSES.sad });
-  const sam = c.stickman(sp.R.mid, { x: 960, y: 1010, scale: 1.1, expr: 'happy', color: K.ALT, facing: -1 });
+  const alex = c.stickman(sp.L.mid, { ...ALEX, x: 960, y: 1010, scale: 1.1, expr: 'sad', ...POSES.sad });
+  const sam = c.stickman(sp.R.mid, { ...SAM, x: 960, y: 1010, scale: 1.1, expr: 'happy', facing: -1 });
   c.idle(alex, 0, 2); c.idle(sam);
   c.textIn(lS, 0.2, 'pop', false);
   pose(c, sam, POSES.wave, 0.2);
@@ -195,9 +204,10 @@ PA.scene(lines(6), { transition: 'fade' }, (c) => {
 
 // 1 "But Sam notices things. When a coworker looks stressed, Sam walks over and asks, 'Hey, are you okay?'"
 PA.scene(lines(7), { transition: 'slide' }, (c) => {
+  BD['office'](c.bg);
   const top = c.bigText(c.bg, 'SAM NOTICES', { mode: 'top', color: 'cream', size: 120, y: 110 });
-  const sam = c.stickman(c.mid, { x: 450, y: 1010, scale: 1.25, expr: 'neutral', facing: 1 });
-  const cw = c.stickman(c.mid, { x: 1400, y: 1010, scale: 1.2, expr: 'worried', color: K.ALT, ...POSES.sad });
+  const sam = c.stickman(c.mid, { ...SAM, x: 450, y: 1010, scale: 1.25, expr: 'neutral', facing: 1 });
+  const cw = c.stickman(c.mid, { x: 1400, y: 1010, scale: 1.2, expr: 'worried', ...POSES.sad });
   const scr = R.scribble(c.fg, 1430, 300, 1.4);
   c.idle(sam); c.idle(cw, 0, c.dur, 4, 1.2);
   c.textIn(top, 0.2, 'rise');
@@ -218,10 +228,11 @@ PA.scene(lines(7), { transition: 'slide' }, (c) => {
 
 // 2 "An angry customer yells at Sam. Sam stays calm, listens, and by the end the customer is smiling."
 PA.scene(lines(8), { transition: 'fade' }, (c) => {
+  BD['lobby'](c.bg);
   const calm = c.bigText(c.bg, 'CALM', { mode: 'behind', color: 'ghost', size: 520, y: 450 });
   const yell = c.bigText(c.fg, '!!!', { mode: 'free', color: 'deep', x: 1560, y: 300, size: 220, rot: 12 });
-  const cust = c.stickman(c.mid, { x: 1320, y: 1010, scale: 1.25, expr: 'shocked', facing: -1, color: K.ALT, lean: -8, ...POSES.shrug });
-  const sam = c.stickman(c.mid, { x: 600, y: 1010, scale: 1.25, expr: 'neutral', facing: 1 });
+  const cust = c.stickman(c.mid, { x: 1320, y: 1010, scale: 1.25, expr: 'shocked', facing: -1, lean: -8, ...POSES.shrug });
+  const sam = c.stickman(c.mid, { ...SAM, x: 600, y: 1010, scale: 1.25, expr: 'neutral', facing: 1 });
   c.idle(sam);
   c.textIn(yell, 0.2, 'slam');
   c.tl.to(cust, { bob: -14, duration: 0.12, yoyo: true, repeat: 11, ease: 'sine.inOut' }, c.t0 + 0.2);   // yelling shake
@@ -240,10 +251,11 @@ PA.scene(lines(8), { transition: 'fade' }, (c) => {
 
 // 3 "People trust Sam and want to work with Sam. So guess who gets the team-lead job?"
 PA.scene(lines(9), { transition: 'slide' }, (c) => {
+  BD['meeting'](c.bg);
   const big = c.bigText(c.bg, 'SAM!', { mode: 'behind', color: 'cream', size: 520, y: 430 });
   const trust = c.bigText(c.bg, 'TRUST', { mode: 'side', color: 'sand', x: 1760, size: 240, rot: 90 });
-  const sam = c.stickman(c.mid, { x: 960, y: 1010, scale: 1.3, expr: 'happy' });
-  const team = [[-200, 420], [2120, 1500], [-200, 220], [2120, 1700]].map(([x0], i) => c.stickman(c.mid, { x: x0, y: 1010, scale: 1.0, color: K.ALT, expr: 'happy', facing: x0 < 0 ? 1 : -1 }));
+  const sam = c.stickman(c.mid, { ...SAM, x: 960, y: 1010, scale: 1.3, expr: 'happy' });
+  const team = [[-200, 420], [2120, 1500], [-200, 220], [2120, 1700]].map(([x0], i) => c.stickman(c.mid, { x: x0, y: 1010, scale: 1.0, expr: 'happy', facing: x0 < 0 ? 1 : -1 }));
   c.idle(sam);
   c.textIn(trust, 0.2, 'rise');
   [[420, 0.2], [1500, 0.35], [220, 0.5], [1700, 0.65]].forEach(([x, d], i) => c.walk(team[i], x, d, 1.3));
@@ -263,11 +275,12 @@ PA.scene(lines(9), { transition: 'slide' }, (c) => {
 // 4 "What's the difference between these two people? IQ and EQ."  (split screen, no takeover)
 PA.scene(lines(10), { transition: 'fade' }, (c) => {
   const sp = c.split({ at: 0 });
+  BD['classroom'](sp.L.bg); BD['living'](sp.R.bg);
   const iq = c.bigText(sp.L.fg, 'IQ', { mode: 'free', color: 'cream', x: 960, y: 170, size: 260 });
   const eq = c.bigText(sp.R.fg, 'EQ', { mode: 'free', color: 'cream', x: 960, y: 170, size: 260 });
   const vs = c.bigText(c.fg, 'VS', { mode: 'free', color: 'navy', x: 960, y: 560, size: 150, rot: -8 });
-  const alex = c.stickman(sp.L.mid, { x: 960, y: 1010, scale: 1.05, expr: 'unsure', ...POSES.hips });
-  const sam = c.stickman(sp.R.mid, { x: 960, y: 1010, scale: 1.05, expr: 'happy', color: K.ALT });
+  const alex = c.stickman(sp.L.mid, { ...ALEX, x: 960, y: 1010, scale: 1.05, expr: 'unsure', ...POSES.hips });
+  const sam = c.stickman(sp.R.mid, { ...SAM, x: 960, y: 1010, scale: 1.05, expr: 'happy' });
   c.idle(alex); c.idle(sam, 0, c.dur, 6, 1.3);
   const b = R.bulb(sp.L.fg, 960, 410, 0.6), h = R.heart(sp.R.fg, 960, 420, 0.6);
   pop(c, b.g, 0.2, 0.6); pop(c, h.g, 0.35, 0.6);
@@ -284,6 +297,7 @@ PA.scene(lines(10), { transition: 'fade' }, (c) => {
 // ── 4. WHAT IS IQ ─────────────────────────────────────────────────────────
 // 5 "IQ stands for intelligence quotient. It measures how well you reason, solve problems, spot patterns, and pick up new things."
 PA.scene(lines(11), { transition: 'slide' }, (c) => {
+  BD['classroom'](c.bg);
   const iq = c.bigText(c.bg, 'IQ', { mode: 'behind', color: 'ghost', size: 620, x: 620, y: 470 });
   const sub = c.bigText(c.bg, 'INTELLIGENCE QUOTIENT', { mode: 'top', color: 'cream', size: 100, y: 100 });
   const man = c.stickman(c.mid, { x: 620, y: 1010, scale: 1.3, expr: 'neutral', ...POSES.think });
@@ -308,6 +322,7 @@ PA.scene(lines(11), { transition: 'slide' }, (c) => {
 
 // 6 "The average score is 100, and most people land somewhere between 85 and 115."
 PA.scene(lines(12), { transition: 'fade' }, (c) => {
+  BD['classroom'](c.bg, { board: 'blank' });
   const bc = R.bellCurve(c.mid, 1060, 860, 1300, 520);
   const n100 = c.bigText(c.fg, '100', { mode: 'free', color: 'cream', x: 1060, y: 230, size: 170 });
   const n85 = c.bigText(c.fg, '85', { mode: 'free', color: 'navy', x: 1060 - 217, y: 930, size: 90 });
@@ -326,6 +341,7 @@ PA.scene(lines(12), { transition: 'fade' }, (c) => {
 // ── 5. WHAT IS EQ ─────────────────────────────────────────────────────────
 // 7 "EQ stands for emotional intelligence: how well you notice, understand, and handle emotions, your own and other people's."
 PA.scene(lines(13), { transition: 'slide' }, (c) => {
+  BD['living'](c.bg);
   const eq = c.bigText(c.bg, 'EQ', { mode: 'behind', color: 'ghost', size: 620, y: 470 });
   const sub = c.bigText(c.bg, 'EMOTIONAL INTELLIGENCE', { mode: 'side', color: 'cream', x: 130, size: 86 });
   const man = c.stickman(c.mid, { x: 960, y: 1010, scale: 1.3, expr: 'happy' });
@@ -344,6 +360,7 @@ PA.scene(lines(13), { transition: 'slide' }, (c) => {
 
 // 8 "Psychologist Daniel Goleman made the idea famous. He splits it into five parts: self-awareness, self-control, motivation, empathy, and social skills."
 PA.scene(lines(14), { transition: 'fade' }, (c) => {
+  BD['library'](c.bg);
   const five = c.bigText(c.bg, '5', { mode: 'behind', color: 'ghost', size: 760, y: 500 });
   const gol = c.bigText(c.bg, 'GOLEMAN', { mode: 'top', color: 'cream', size: 120, y: 100 });
   const man = c.stickman(c.mid, { x: 960, y: 1010, scale: 1.2, expr: 'happy' });
@@ -361,6 +378,7 @@ PA.scene(lines(14), { transition: 'fade' }, (c) => {
 // ── 6. BORN OR BUILT ──────────────────────────────────────────────────────
 // 9 "So, are you born with it? Honestly, a bit of both!"
 PA.scene(lines(15), { transition: 'slide' }, (c) => {
+  BD['living'](c.bg);
   const q = c.bigText(c.bg, 'BORN OR BUILT?', { mode: 'top', color: 'cream', size: 150, y: 140 });
   const both = c.bigText(c.bg, 'BOTH!', { mode: 'behind', color: 'ghost', size: 500, y: 520 });
   const man = c.stickman(c.mid, { x: 960, y: 1010, scale: 0.55, expr: 'surprised' });
@@ -375,6 +393,7 @@ PA.scene(lines(15), { transition: 'slide' }, (c) => {
 
 // 10 "Twin studies suggest genes explain about half of the differences in IQ between people. The other half comes from things like school, reading, and the world you grow up in."
 PA.scene(lines(16), { transition: 'fade' }, (c) => {
+  BD['park'](c.bg);
   const twins = c.bigText(c.bg, 'TWINS', { mode: 'side', color: 'sand', x: 150, size: 220 });
   const half = c.bigText(c.bg, '50 / 50', { mode: 'behind', color: 'ghost', size: 330, y: 300 });
   const t1 = c.stickman(c.mid, { x: 560, y: 1010, scale: 0.9, expr: 'happy', facing: 1 });
@@ -396,6 +415,7 @@ PA.scene(lines(16), { transition: 'fade' }, (c) => {
 
 // 11 "EQ is similar. You start out with a certain temperament, but you learn a lot of your emotional skills from the people around you and from what you go through."
 PA.scene(lines(17), { transition: 'slide' }, (c) => {
+  BD['living'](c.bg);
   const learned = c.bigText(c.bg, 'LEARNED', { mode: 'behind', color: 'ghost', size: 400, y: 380 });
   const temp = c.bigText(c.fg, 'PERSONALITY', { mode: 'top', color: 'cream', size: 110, y: 100 });
   const kid = c.stickman(c.mid, { x: 1180, y: 1010, scale: 0.75, expr: 'unsure', facing: -1 });
@@ -417,6 +437,7 @@ PA.scene(lines(17), { transition: 'slide' }, (c) => {
 // ── 7. WHICH IS BETTER ────────────────────────────────────────────────────
 // 12 "So which one is better?"  13 "IQ tends to predict ... EQ shows up more in relationships, teamwork, and leadership."
 PA.scene(lines(18, 19), { transition: 'fade' }, (c) => {
+  BD['office'](c.bg);
   const which = c.bigText(c.bg, 'WHICH ONE?', { mode: 'top', color: 'cream', size: 150, y: 120 });
   const bal = R.balance(c.mid, 960, 1000, 1);
   const iq = R.text(bal.pans[0], 0, 110, 'IQ', 90, K.CREAM), eq = R.text(bal.pans[1], 0, 110, 'EQ', 90, K.CREAM);
@@ -435,8 +456,7 @@ PA.scene(lines(18, 19), { transition: 'fade' }, (c) => {
 
 // 14 "Think of a car. IQ is the engine, and EQ is the steering wheel. A big engine with no steering wheel will crash faster. You want both!"
 PA.scene(lines(20), { transition: 'slide' }, (c) => {
-  PA.el('rect', { x: -300, y: 985, width: 2520, height: 300, fill: K.DEEP }, c.bg);   // ground fills the bottom
-  PA.el('rect', { x: -300, y: 985, width: 2520, height: 10, fill: '#9A4429' }, c.bg);
+  BD['street'](c.bg, { ground: 985 });
   const car = R.car(c.mid, -500, 905, 1.1);
   const eng = c.bigText(c.fg, 'IQ = ENGINE', { mode: 'free', color: 'cream', x: 600, y: 230, size: 120, rot: -4 });
   const whl = c.bigText(c.fg, 'EQ = WHEEL', { mode: 'free', color: 'navy', x: 1340, y: 380, size: 120, rot: 4 });
@@ -494,6 +514,7 @@ PA.scene(lines(20), { transition: 'slide' }, (c) => {
 // ── 8. CAN YOU RAISE THEM ─────────────────────────────────────────────────
 // 15 "OK, so can you raise them? Yes, though they grow differently."
 PA.scene(lines(21), { transition: 'fade' }, (c) => {
+  BD['park'](c.bg);
   const lvl = c.bigText(c.bg, 'LEVEL UP?', { mode: 'behind', color: 'ghost', size: 360, y: 300 });
   R.stairs(c.bg, 400, 1010, 4, 220, 100);
   const man = c.stickman(c.mid, { x: 250, y: 1010, scale: 1.0, expr: 'happy', facing: 1 });
@@ -512,6 +533,7 @@ PA.scene(lines(21), { transition: 'fade' }, (c) => {
 
 // 16 "Adult IQ is fairly stable, so you won't jump thirty points overnight. Your knowledge and thinking skills, though, can keep growing your whole life."
 PA.scene(lines(22), { transition: 'slide' }, (c) => {
+  BD['library'](c.bg);
   const thirty = c.bigText(c.bg, '+30?', { mode: 'behind', color: 'ghost', size: 520, x: 1250, y: 420 });
   const no = c.bigText(c.fg, 'NOT OVERNIGHT', { mode: 'free', color: 'deep', x: 1250, y: 420, size: 140, rot: -8 });
   const slow = c.bigText(c.bg, 'SLOW & STEADY', { mode: 'top', color: 'cream', size: 130, y: 120 });
@@ -532,6 +554,7 @@ PA.scene(lines(22), { transition: 'slide' }, (c) => {
 
 // 17 "EQ is the good news. Studies show emotional-intelligence training works. You can practice it the way you'd practice riding a bike."
 PA.scene(lines(23), { transition: 'fade' }, (c) => {
+  BD['park'](c.bg);
   const good = c.bigText(c.bg, 'GOOD NEWS', { mode: 'top', color: 'cream', size: 140, y: 120 });
   const tr = c.bigText(c.bg, 'TRAINABLE', { mode: 'behind', color: 'ghost', size: 360, y: 420 });
   const man = c.stickman(c.mid, { x: 960, y: 1010, scale: 1.2, expr: 'happy' });
@@ -558,6 +581,7 @@ PA.scene(lines(23), { transition: 'fade' }, (c) => {
 // ── 9. RAISE YOUR IQ ──────────────────────────────────────────────────────
 // 18 "Four ways to sharpen your IQ."
 PA.scene(lines(24), { transition: 'slide' }, (c) => {
+  BD['classroom'](c.bg);
   const four = c.bigText(c.bg, '4', { mode: 'behind', color: 'ghost', size: 800, x: 560, y: 520 });
   const sharp = c.bigText(c.fg, 'SHARPEN', { mode: 'free', color: 'cream', x: 1300, y: 380, size: 200, rot: -5 });
   const iq = c.bigText(c.fg, 'YOUR IQ', { mode: 'free', color: 'navy', x: 1330, y: 590, size: 160, rot: -5 });
@@ -572,6 +596,7 @@ PA.scene(lines(24), { transition: 'slide' }, (c) => {
 
 // 19 "One: keep learning hard new things, like a language or an instrument."
 PA.scene(lines(25), { transition: 'fade' }, (c) => {
+  BD['classroom'](c.bg);
   const n = c.bigText(c.bg, '1', { mode: 'side', color: 'cream', x: 170, size: 420, rot: 0 });
   const t = c.bigText(c.bg, 'LEARN', { mode: 'behind', color: 'ghost', size: 440, y: 400 });
   const man = c.stickman(c.mid, { x: 960, y: 1010, scale: 1.25, expr: 'happy' });
@@ -589,6 +614,7 @@ PA.scene(lines(25), { transition: 'fade' }, (c) => {
 
 // 20 "Two: read every day."
 PA.scene(lines(26), { transition: 'fade' }, (c) => {
+  BD['library'](c.bg);
   const n = c.bigText(c.bg, '2', { mode: 'side', color: 'cream', x: 1750, size: 420, rot: 0 });
   const t = c.bigText(c.bg, 'READ', { mode: 'behind', color: 'ghost', size: 500, y: 420 });
   const man = c.stickman(c.mid, { x: 960, y: 1010, scale: 1.25, expr: 'happy', lSh: 60, lEl: 60, rSh: -60, rEl: -60 });
@@ -603,6 +629,7 @@ PA.scene(lines(26), { transition: 'fade' }, (c) => {
 
 // 21 "Three: move your body, because exercise helps your brain too."
 PA.scene(lines(27), { transition: 'fade' }, (c) => {
+  BD['park'](c.bg);
   const n = c.bigText(c.bg, '3', { mode: 'side', color: 'cream', x: 170, size: 420, rot: 0 });
   const t = c.bigText(c.bg, 'MOVE', { mode: 'behind', color: 'ghost', size: 520, y: 420 });
   const man = c.stickman(c.mid, { x: 960, y: 1010, scale: 1.25, expr: 'grin' });
@@ -621,10 +648,11 @@ PA.scene(lines(27), { transition: 'fade' }, (c) => {
 
 // 22 "And four: sleep! A tired brain is a slow brain."
 PA.scene(lines(28), { transition: 'fade' }, (c) => {
+  BD['bedroom'](c.bg, { bed: false, moon: false });
   const n = c.bigText(c.bg, '4', { mode: 'side', color: 'cream', x: 1750, size: 420, rot: 0 });
   const t = c.bigText(c.bg, 'SLEEP', { mode: 'behind', color: 'ghost', size: 480, y: 380 });
   R.bed(c.bg, 900, 960, 620);
-  const moon = R.moon(c.bg, 400, 260, 1);
+  const moon = R.moon(c.bg, 1662, 266, 0.45);
   const man = c.stickman(c.mid, { x: 900, y: 1010, scale: 1.1, expr: 'happy', rot: 0 });
   c.textIn(t, c.at(28, 'sleep'), 'slam');
   fadeIn(c, moon.g, c.at(28, 'sleep'));
@@ -634,12 +662,13 @@ PA.scene(lines(28), { transition: 'fade' }, (c) => {
   const z = R.zzz(c.fg, 760, 620, 1);
   z.zs.forEach((zz, i) => c.tl.fromTo(zz, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, immediateRender: true }, c.t0 + c.at(28, 'A tired') + i * 0.25));
   c.tl.to(man, { bob: -6, duration: 0.8, yoyo: true, repeat: 3, ease: 'sine.inOut' }, c.t0 + c.at(28, 'A tired'));
-  c.ring(c.bg, 400, 260, c.at(28, 'sleep'), { r: 260 });
+  c.ring(c.bg, 1662, 266, c.at(28, 'sleep'), { r: 200 });
 });
 
 // ── 10. GROW YOUR EQ ──────────────────────────────────────────────────────
 // 23 "And four ways to grow your EQ."
 PA.scene(lines(29), { transition: 'slide' }, (c) => {
+  BD['living'](c.bg);
   const grow = c.bigText(c.bg, 'GROW', { mode: 'behind', color: 'ghost', size: 520, x: 1260, y: 400 });
   const eq = c.bigText(c.fg, 'YOUR EQ', { mode: 'free', color: 'cream', x: 1260, y: 700, size: 170, rot: 4 });
   const man = c.stickman(c.mid, { x: 560, y: 1010, scale: 1.2, expr: 'happy' });
@@ -654,6 +683,7 @@ PA.scene(lines(29), { transition: 'slide' }, (c) => {
 
 // 24 "One: name your feelings. Just saying 'I feel angry' can take some heat out of the feeling."
 PA.scene(lines(30), { transition: 'fade' }, (c) => {
+  BD['living'](c.bg);
   const n = c.bigText(c.bg, '1', { mode: 'side', color: 'cream', x: 170, size: 420, rot: 0 });
   const t = c.bigText(c.bg, 'NAME IT', { mode: 'behind', color: 'ghost', size: 400, y: 380 });
   const man = c.stickman(c.mid, { x: 900, y: 1010, scale: 1.25, expr: 'shocked', ...POSES.shrug });
@@ -673,6 +703,7 @@ PA.scene(lines(30), { transition: 'fade' }, (c) => {
 
 // 25 "Two: pause before you react, even if it's one deep breath."
 PA.scene(lines(31), { transition: 'fade' }, (c) => {
+  BD['park'](c.bg);
   const n = c.bigText(c.bg, '2', { mode: 'side', color: 'cream', x: 1750, size: 420, rot: 0 });
   const t = c.bigText(c.bg, 'PAUSE', { mode: 'behind', color: 'ghost', size: 480, y: 380 });
   const man = c.stickman(c.mid, { x: 900, y: 1010, scale: 1.25, expr: 'worried' });
@@ -690,9 +721,10 @@ PA.scene(lines(31), { transition: 'fade' }, (c) => {
 
 // 26 "Three: when someone talks, listen until you get what they mean before you plan your answer."
 PA.scene(lines(32), { transition: 'fade' }, (c) => {
+  BD['breakroom'](c.bg);
   const n = c.bigText(c.bg, '3', { mode: 'side', color: 'cream', x: 170, size: 420, rot: 0 });
   const t = c.bigText(c.bg, 'LISTEN', { mode: 'behind', color: 'ghost', size: 440, y: 380 });
-  const talker = c.stickman(c.mid, { x: 1350, y: 1010, scale: 1.2, expr: 'happy', facing: -1, color: K.ALT });
+  const talker = c.stickman(c.mid, { x: 1350, y: 1010, scale: 1.2, expr: 'happy', facing: -1 });
   const you = c.stickman(c.mid, { x: 720, y: 1010, scale: 1.25, expr: 'neutral', facing: 1 });
   c.idle(talker); c.idle(you);
   const b = R.bubble(c.fg, 1450, 330, '...', { tail: 'left', w: 260, size: 90 });
@@ -709,10 +741,11 @@ PA.scene(lines(32), { transition: 'fade' }, (c) => {
 
 // 27 "And four: ask people for honest feedback, then use it."
 PA.scene(lines(33), { transition: 'fade' }, (c) => {
+  BD['meeting'](c.bg);
   const n = c.bigText(c.bg, '4', { mode: 'side', color: 'cream', x: 1750, size: 420, rot: 0 });
   const t = c.bigText(c.bg, 'ASK', { mode: 'behind', color: 'ghost', size: 560, y: 400 });
   const you = c.stickman(c.mid, { x: 700, y: 1010, scale: 1.25, expr: 'happy', facing: 1 });
-  const fr = c.stickman(c.mid, { x: 1260, y: 1010, scale: 1.15, expr: 'neutral', facing: -1, color: K.ALT });
+  const fr = c.stickman(c.mid, { x: 1260, y: 1010, scale: 1.15, expr: 'neutral', facing: -1 });
   c.idle(you); c.idle(fr);
   c.textIn(t, c.at(33, 'ask'), 'slam');
   const q = R.bubble(c.fg, 560, 330, 'HOW AM I DOING?', { tail: 'right', w: 560, size: 58 });
@@ -731,12 +764,13 @@ PA.scene(lines(33), { transition: 'fade' }, (c) => {
 // 28 "Remember Alex and Sam? The best version of you has Alex's brain and Sam's heart."
 PA.scene(lines(34), { transition: 'slide' }, (c) => {
   const sp = c.split({ at: 0.1 });
+  BD['office'](sp.L.bg); BD['office'](sp.R.bg);
   const nA = c.bigText(sp.L.fg, 'ALEX', { mode: 'free', color: 'cream', x: 960, y: 250, size: 160 });
   const nS = c.bigText(sp.R.fg, 'SAM', { mode: 'free', color: 'cream', x: 960, y: 250, size: 160 });
   const be = c.bigText(c.bg, 'BE BOTH', { mode: 'behind', color: 'ghost', size: 440, y: 380 });
-  const alex = c.stickman(sp.L.mid, { x: 960, y: 1010, scale: 1.15, expr: 'unsure' });
-  const sam = c.stickman(sp.R.mid, { x: 960, y: 1010, scale: 1.15, expr: 'happy', color: K.ALT });
-  const you = c.stickman(c.fg, { x: 960, y: 1010, scale: 1.35, expr: 'grin', opacity: 0 });
+  const alex = c.stickman(sp.L.mid, { ...ALEX, x: 960, y: 1010, scale: 1.15, expr: 'unsure' });
+  const sam = c.stickman(sp.R.mid, { ...SAM, x: 960, y: 1010, scale: 1.15, expr: 'happy' });
+  const you = c.stickman(c.fg, { x: 960, y: 1010, scale: 1.35, tie: '#E8B03A', expr: 'grin', opacity: 0 });
   c.idle(alex); c.idle(sam);
   c.textIn(nA, c.at(34, 'Alex'), 'pop'); c.textIn(nS, c.at(34, 'Sam?'), 'pop');
   const tm = c.at(34, 'The best');
@@ -761,6 +795,7 @@ PA.scene(lines(34), { transition: 'slide' }, (c) => {
 
 // 29 "So keep learning, keep caring, and I'll see you in the next one!"
 PA.scene(lines(35, 35, 1.6), { transition: 'slide' }, (c) => {
+  BD['street'](c.bg);
   const kl = c.bigText(c.bg, 'KEEP LEARNING', { mode: 'free', color: 'cream', x: 960, y: 200, size: 140, rot: -3 });
   const kc = c.bigText(c.bg, 'KEEP CARING', { mode: 'free', color: 'navy', x: 960, y: 360, size: 140, rot: 3 });
   const bye = c.bigText(c.bg, 'SEE YA!', { mode: 'behind', color: 'ghost', size: 480, y: 470 });

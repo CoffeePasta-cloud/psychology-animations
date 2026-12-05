@@ -7,14 +7,26 @@
   const NS = 'http://www.w3.org/2000/svg';
   const STYLE = {
     bg: '#D97757',          // Claude orange
-    ink: '#3E4A5C',         // stickman: dark gray with a hint of navy blue
-    mouth: '#FFFFFF',       // white mouth (the only facial feature)
+    ink: '#3E4A5C',         // dark navy-gray: outlines, mouths on light bodies, props
+    outline: '#2E3542',     // dark outline around every (light-colored) stickman
+    outlineW: 12,           // outline thickness (added to the limb thickness)
+    mouth: '#FFFFFF',       // mouth on a dark body; light bodies get a dark mouth automatically
     arm: 40,                // arm thickness
     leg: 40,                // leg thickness
     torso: 40,              // torso: same thickness as the limbs
     headR: 58,
-    headGap: 10,            // small gap between head and body (head is detached)
+    headGap: 10,
+    textOutline: true,      // huge text gets a thick outline so it reads over detailed backgrounds            // small gap between head and body (head is detached)
   };
+  // Light character colors. Alex/Sam-style leads get one fixed color each; everyone else without a
+  // color cycles through CAST, so a crowd is always mixed.
+  const CHAR_COLORS = {
+    sky: '#A9D6F5', mint: '#A8E6C4', lilac: '#CDBDF5', butter: '#F8E59A',
+    rose: '#F7B9CF', aqua: '#9FE3E0', cloud: '#F3F1EC',
+  };
+  const CAST = ['lilac', 'butter', 'rose', 'aqua', 'cloud'].map((k) => CHAR_COLORS[k]);
+  let castN = 0;
+  const isLight = (hex) => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255 > 0.6; };
   // Text palettes that read well on the orange background.
   const TEXT_COLORS = {
     ghost: '#C4623F',       // tone-on-tone, for huge background words
@@ -76,21 +88,26 @@
       lHip: 6, lKnee: 0, rHip: -6, rKnee: 0,
       bob: 0, opacity: 1, ...EXPR.neutral,
     }, opts.expr ? EXPR[opts.expr] : {}, opts);
-    const color = opts.color || STYLE.ink;
+    const color = opts.color || CAST[castN++ % CAST.length];
+    const mouthC = opts.mouth || (isLight(color) ? STYLE.outline : STYLE.mouth);
     const id = 'man' + uid++;
     const g = el('g', {}, parent);
 
-    const cap = { stroke: color, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' };
-    const mk = (w) => el('path', Object.assign({}, cap, { 'stroke-width': w }), g);
-    // z-order: limbs behind, torso in front, then head + mouth
-    const legL = mk(STYLE.leg), legR = mk(STYLE.leg);
-    const armL = mk(STYLE.arm), armR = mk(STYLE.arm);
-    const torso = mk(STYLE.torso);
-    const head = el('circle', { r: STYLE.headR, fill: color }, g);
+    const cap = { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' };
+    const ow = opts.outline === false ? 0 : STYLE.outlineW;
+    const mk = (w, c) => el('path', Object.assign({}, cap, { stroke: c, 'stroke-width': w }), g);
+    // outline first (one merged silhouette), then the colored body on top
+    const outl = ow ? [mk(STYLE.leg + ow, STYLE.outline), mk(STYLE.leg + ow, STYLE.outline), mk(STYLE.arm + ow, STYLE.outline), mk(STYLE.arm + ow, STYLE.outline), mk(STYLE.torso + ow, STYLE.outline)] : [];
+    // z-order: limbs behind, torso in front, then tie, then head + mouth
+    const legL = mk(STYLE.leg, color), legR = mk(STYLE.leg, color);
+    const armL = mk(STYLE.arm, color), armR = mk(STYLE.arm, color);
+    const torso = mk(STYLE.torso, color);
+    const tieG = el('g', {}, g);
+    const head = el('circle', { r: STYLE.headR - ow / 4, fill: color, stroke: ow ? STYLE.outline : 'none', 'stroke-width': ow / 2 }, g);
     const face = el('g', {}, g);
-    const mouthLine = el('path', { fill: 'none', stroke: STYLE.mouth, 'stroke-width': 9, 'stroke-linecap': 'round' }, face);
-    const mouthOval = el('ellipse', { fill: STYLE.mouth }, face);
-    const mouthGrin = el('path', { fill: STYLE.mouth }, face);
+    const mouthLine = el('path', { fill: 'none', stroke: mouthC, 'stroke-width': 9, 'stroke-linecap': 'round' }, face);
+    const mouthOval = el('ellipse', { fill: mouthC }, face);
+    const mouthGrin = el('path', { fill: mouthC }, face);
 
     const L = { torso: 150, up: 90, fore: 84, thigh: 108, shin: 104 };
     const rad = (d) => (d * Math.PI) / 180;
@@ -110,6 +127,8 @@
       torso.setAttribute('d', P(hip, neck));
       armL.setAttribute('d', P(sh, lE, lH)); armR.setAttribute('d', P(sh, rE, rH));
       legL.setAttribute('d', P(hip, lK, lF)); legR.setAttribute('d', P(hip, rK, rF));
+      if (outl.length) [legL, legR, armL, armR, torso].forEach((n, k) => outl[k].setAttribute('d', n.getAttribute('d')));
+      s._neck = neck; s._hip = hip;
       head.setAttribute('cx', hc[0]); head.setAttribute('cy', hc[1]);
 
       // mouth: closed = curved line; open + smiling = grin (D shape); open otherwise = perfect oval
@@ -135,7 +154,93 @@
     render();
     s.render = render;
     s.node = g;
+    if (opts.tie) necktie(s, tieG, opts.tie);
     return s;
+  }
+
+  // ---------- necktie with 2D cloth physics ----------
+  // A verlet chain hanging from the collar. It is simulated in the scene's own space (camera slides
+  // don't move it; walking, hops, leaning, punch zooms and falls do), stepped by seek() frame by
+  // frame. Seeking out of order (previews) re-runs the last 0.8 s first, so a frame looks the same.
+  const ties = [];
+  function necktie(man, tg, col) {
+    const color = col === true ? '#D9534F' : col;
+    const N = 7, SEG = 17;                                   // 6 segments, ~100 px long
+    const W8 = [9, 12, 14, 16, 18, 19, 0];                   // half width along the blade, pointed tip
+    const knot = el('path', { fill: color, stroke: STYLE.outline, 'stroke-width': 5, 'stroke-linejoin': 'round' }, tg);
+    const blade = el('path', { fill: color, stroke: STYLE.outline, 'stroke-width': 5, 'stroke-linejoin': 'round' }, tg);
+    const stripe = el('path', { fill: 'none', stroke: '#FFFFFF', 'stroke-opacity': 0.35, 'stroke-width': 4, 'stroke-linecap': 'round' }, tg);
+    let root = null, pts = null, prev = null, last = null;
+    const rad = (d) => (d * Math.PI) / 180;
+    // knot (collar) and the torso's downward direction, in local coordinates
+    const local = () => {
+      const n = man._neck, hp = man._hip, len = Math.hypot(n[0] - hp[0], n[1] - hp[1]);
+      const dx = (hp[0] - n[0]) / len, dy = (hp[1] - n[1]) / len;
+      return { k: [n[0] + dx * 22 + man.facing * 5, n[1] + dy * 22], d: [dx, dy] };
+    };
+    const M = () => {
+      if (!root) { root = man.node; while (root.parentNode && root.parentNode !== camera) root = root.parentNode; }
+      return root.getCTM().inverse().multiply(man.node.getCTM());
+    };
+    const ap = (m, p) => { const q = new DOMPoint(p[0], p[1]).matrixTransform(m); return [q.x, q.y]; };
+    const anchor = () => {
+      const m = M(), L0 = local(), k = ap(m, L0.k), e = ap(m, [L0.k[0] + L0.d[0] * 10, L0.k[1] + L0.d[1] * 10]);
+      const sc = Math.hypot(e[0] - k[0], e[1] - k[1]) / 10;
+      return { k, d: [(e[0] - k[0]) / (10 * sc), (e[1] - k[1]) / (10 * sc)], sc, m };
+    };
+    const t = {
+      reset() {
+        const a = anchor();
+        pts = Array.from({ length: N }, (_, i) => [a.k[0] + a.d[0] * SEG * a.sc * i, a.k[1] + a.d[1] * SEG * a.sc * i]);
+        prev = pts.map((p) => p.slice()); last = a;
+      },
+      // advance dt seconds; the collar moves from its last position to the current one across the substeps
+      step(dt) {
+        if (!pts) return t.reset();
+        const a = anchor(), sub = Math.max(1, Math.ceil(dt / (1 / 240))), h = dt / sub, G = 2600 * a.sc;
+        for (let s2 = 1; s2 <= sub; s2++) {
+          const u = s2 / sub, k = [last.k[0] + (a.k[0] - last.k[0]) * u, last.k[1] + (a.k[1] - last.k[1]) * u];
+          for (let i = 1; i < N; i++) {
+            const p = pts[i], q = prev[i], vx = (p[0] - q[0]) * 0.985, vy = (p[1] - q[1]) * 0.985;
+            q[0] = p[0]; q[1] = p[1];
+            p[0] += vx; p[1] += vy + G * h * h;
+          }
+          pts[0] = k.slice(); prev[0] = k.slice();
+          const L = SEG * a.sc;
+          for (let it = 0; it < 10; it++) {
+            // the first segment leaves the collar along the chest (a tie is tucked under the collar)
+            const tx = k[0] + a.d[0] * L, ty = k[1] + a.d[1] * L;
+            pts[1][0] += (tx - pts[1][0]) * 0.6; pts[1][1] += (ty - pts[1][1]) * 0.6;
+            for (let i = 1; i < N; i++) {
+              const p = pts[i - 1], q = pts[i], dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy) || 1e-6, f = (d - L) / d;
+              if (i === 1) { q[0] -= dx * f; q[1] -= dy * f; }
+              else { p[0] += dx * f * 0.5; p[1] += dy * f * 0.5; q[0] -= dx * f * 0.5; q[1] -= dy * f * 0.5; }
+            }
+            pts[0] = k.slice();
+          }
+        }
+        last = a;
+      },
+      draw() {
+        if (!pts) return;
+        const inv = M().inverse(), lp = pts.map((p) => ap(inv, p));
+        const L0 = local(), kx = L0.k[0], ky = L0.k[1], dx = L0.d[0], dy = L0.d[1], nx = -dy, ny = dx;
+        // knot: small trapezoid just under the head
+        const kp = (a, b) => `${(kx + nx * a + dx * b).toFixed(1)} ${(ky + ny * a + dy * b).toFixed(1)}`;
+        knot.setAttribute('d', `M${kp(-13, -14)} L${kp(13, -14)} L${kp(8, 6)} L${kp(-8, 6)}Z`);
+        const side = (sgn) => lp.map((p, i) => {
+          const a = lp[Math.max(0, i - 1)], b = lp[Math.min(N - 1, i + 1)];
+          let tx = b[0] - a[0], ty = b[1] - a[1]; const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l;
+          const w = i === N - 1 ? 0 : W8[i];
+          return [p[0] - ty * w * sgn, p[1] + tx * w * sgn];
+        });
+        const l = side(1), r = side(-1).reverse();
+        blade.setAttribute('d', 'M' + l.concat(r.slice(1)).map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') + 'Z');
+        stripe.setAttribute('d', 'M' + lp.slice(1, N - 1).map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L'));
+      },
+    };
+    ties.push(t);
+    return t;
   }
 
   // ---------- poses (merge into a gsap.to) ----------
@@ -205,6 +310,15 @@
     t.setAttribute('font-size', size);
     wrap.setAttribute('transform', `translate(${x} ${y}) rotate(${rot})`);
     if (o.stroke) { t.setAttribute('stroke', TEXT_COLORS[o.stroke] || o.stroke); t.setAttribute('stroke-width', o.strokeWidth || 6); t.setAttribute('fill', o.fill || 'none'); }
+    else if (o.outline ?? STYLE.textOutline) {
+      // over a detailed set: 'ghost' becomes a sand word, every word gets an outline drawn under its fill
+      const col = o.color || 'ghost';
+      if (col === 'ghost') t.setAttribute('fill', TEXT_COLORS.sand);
+      const dark = col === 'navy' || col === 'deep';
+      t.setAttribute('stroke', dark ? TEXT_COLORS.cream : STYLE.outline);
+      t.setAttribute('stroke-width', Math.max(8, size * (col === 'ghost' ? 0.035 : 0.06)));
+      t.setAttribute('stroke-linejoin', 'round'); t.setAttribute('paint-order', 'stroke');
+    }
     return t; // animate the <text> itself (scale/opacity/y) — its parent <g> holds the placement
   }
 
@@ -514,7 +628,19 @@
     return e - b(i);
   }
 
-  function seek(t) { master.seek(t, false); draw(); }
+  let simT = null;
+  const FRAME = 1 / 30;
+  function seek(t) {
+    if (ties.length && (simT === null || t < simT - 1e-6 || t - simT > 0.2)) {
+      // out-of-order seek: warm the cloth up over the previous 0.8 s
+      let u = Math.max(0, t - 0.8);
+      master.seek(u, false); draw(); ties.forEach((x) => x.reset());
+      for (u += FRAME; u < t - 1e-6; u += FRAME) { master.seek(u, false); draw(); ties.forEach((x) => x.step(FRAME)); }
+      simT = u - FRAME;
+    }
+    master.seek(t, false); draw();
+    if (ties.length) { const dt = t - simT; if (dt > 0) ties.forEach((x) => x.step(dt)); simT = t; ties.forEach((x) => x.draw()); }
+  }
 
-  window.PA = { center, burst, shake, flash, ring, speedLines, cue, lines, TIMINGS, W, H, STYLE, TEXT_COLORS, POSES, EXPR, scene, build, seek, master, stickman, bigText, el };
+  window.PA = { CHAR_COLORS, center, burst, shake, flash, ring, speedLines, cue, lines, TIMINGS, W, H, STYLE, TEXT_COLORS, POSES, EXPR, scene, build, seek, master, stickman, bigText, el };
 })();

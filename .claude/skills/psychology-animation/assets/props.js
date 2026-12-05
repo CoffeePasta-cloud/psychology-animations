@@ -126,10 +126,12 @@
 
     bed(p, x, y, w = 520) {
       const g = grp(p, x, y);
-      el('rect', { x: -w / 2, y: -60, width: w, height: 50, rx: 20, fill: DEEP }, g);
-      el('rect', { x: -w / 2, y: -150, width: 30, height: 190, rx: 15, fill: DEEP }, g);
-      el('rect', { x: w / 2 - 30, y: -100, width: 30, height: 140, rx: 15, fill: DEEP }, g);
-      el('rect', { x: -w / 2 + 40, y: -95, width: 120, height: 40, rx: 20, fill: CREAM }, g);
+      el('rect', { x: -w / 2, y: -40, width: w, height: 40, rx: 14, fill: '#6B3524' }, g);
+      el('rect', { x: -w / 2 + 20, y: -62, width: w - 40, height: 34, rx: 16, fill: '#EDE7DE' }, g);
+      el('rect', { x: -w / 2, y: -170, width: 34, height: 210, rx: 15, fill: '#6B3524' }, g);
+      el('rect', { x: w / 2 - 34, y: -110, width: 34, height: 150, rx: 15, fill: '#6B3524' }, g);
+      el('rect', { x: -w / 2 + 40, y: -100, width: 130, height: 44, rx: 20, fill: CREAM }, g);
+      el('rect', { x: -w / 2 + 180, y: -24, width: w - 220, height: 20, rx: 8, fill: '#5B8BB5' }, g);
       return { g };
     },
 

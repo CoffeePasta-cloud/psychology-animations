@@ -1,5 +1,5 @@
 // IQ vs EQ, parts 1–2 (hook + Alex: high IQ, low EQ). Timed to timings.json.
-// Scenes are sized with PA.lines(); times inside a scene are seconds from the scene start.
+// Scenes are sized with PA.lines(); actions are placed on spoken words with c.at().
 const { POSES, el, TEXT_COLORS: C } = PA;
 const NAVY = '#3E4A5C', ALT = '#55637A', CREAM = C.cream, SAND = C.sand, DEEP = C.deep;
 
@@ -27,10 +27,10 @@ PA.scene(PA.lines(0), {}, (c) => {
   const b = c.stickman(c.mid, { x: 2070, y: 1010, scale: 1.25, expr: 'neutral', color: ALT });
   c.textIn(word, 0.15, 'slam');
   c.walk(a, 700, 0.1, 1.4); c.walk(b, 1220, 0.1, 1.4);
-  c.tl.to(a, { facing: 1, duration: 0.2 }, c.t0 + 1.5); c.tl.to(b, { facing: -1, duration: 0.2 }, c.t0 + 1.5);
-  c.textIn(mon, 1.8, 'rise');                                // "...on the same Monday morning"
-  c.expr(a, 'happy', 1.9); c.expr(b, 'happy', 2.1);
-  c.idle(a, 1.7, 1.8); c.idle(b, 1.7, 1.8);
+  c.tl.to(a, { facing: 1, duration: 0.2 }, c.t0 + 1.55); c.tl.to(b, { facing: -1, duration: 0.2 }, c.t0 + 1.55);
+  c.textIn(mon, c.at(0, 'Monday'), 'rise');                                // "...on the same Monday morning"
+  c.expr(a, 'happy', c.at(0, 'Monday', 0.1)); c.expr(b, 'happy', c.at(0, 'Monday', 0.3));
+  c.idle(a, 1.7, c.dur - 1.7); c.idle(b, 1.7, c.dur - 1.7);
 });
 
 // ── 2. "The first one is Alex. Alex is a genius."
@@ -39,12 +39,12 @@ PA.scene(PA.lines(1), { transition: 'slide' }, (c) => {
   const gen = c.bigText(c.bg, 'GENIUS', { mode: 'behind', color: 'ghost', size: 400, x: 1100 });
   const alex = c.stickman(c.mid, { x: 1100, y: 1010, scale: 1.4, expr: 'neutral' });
   c.idle(alex);
-  c.textIn(name, 0.3, 'rise');
-  c.textIn(gen, 1.4, 'slam');                                // "...is a genius"
-  c.tl.to(alex, { ...POSES.hips, duration: 0.45, ease: 'back.out(1.6)' }, c.t0 + 1.4);
-  c.expr(alex, 'grin', 1.4);
+  c.textIn(name, c.at(1, 'Alex'), 'rise');
+  c.textIn(gen, c.at(1, 'genius'), 'slam');                                // "...is a genius"
+  c.tl.to(alex, { ...POSES.hips, duration: 0.45, ease: 'back.out(1.6)' }, c.t0 + c.at(1, 'genius'));
+  c.expr(alex, 'grin', c.at(1, 'genius'));
   const b = bulb(c.fg, 1100, 175, 1);                        // lightbulb pops over Alex's head
-  c.tl.fromTo(b, { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.4, ease: 'back.out(2.5)', immediateRender: true }, c.t0 + 1.6);
+  c.tl.fromTo(b, { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.4, ease: 'back.out(2.5)', immediateRender: true }, c.t0 + c.at(1, 'genius', 0.2));
 });
 
 // ── 3. "Alex can crack in ten minutes a problem that takes everyone else a week."
@@ -61,13 +61,13 @@ PA.scene(PA.lines(2), { transition: 'fade' }, (c) => {
   const alex = c.stickman(c.mid, { x: 560, y: 1010, scale: 1.1, expr: 'neutral', ...POSES.think });
   const o1 = c.stickman(c.mid, { x: 1380, y: 1010, scale: 1.05, expr: 'neutral', color: ALT });
   const o2 = c.stickman(c.mid, { x: 1660, y: 1010, scale: 1.05, expr: 'neutral', color: ALT });
-  c.idle(alex); c.idle(o1, 0, 3.5, 5, 1.4); c.idle(o2, 0, 3.5, 5, 1.8);
-  c.textIn(ten, 1.4, 'pop');
-  c.tl.to(alex, { ...POSES.cheer, headTilt: 0, duration: 0.4, ease: 'back.out(2)' }, c.t0 + 1.5);
-  c.expr(alex, 'laugh', 1.5);
-  c.textIn(week, 2.4, 'slam');                               // "...takes everyone else a week"
-  c.expr(o1, 'shocked', 2.5); c.expr(o2, 'surprised', 2.6);
-  c.tl.to([o1, o2], { ...POSES.shrug, duration: 0.4, ease: 'sine.inOut' }, c.t0 + 2.5);
+  c.idle(alex); c.idle(o1, 0, c.dur, 5, 1.4); c.idle(o2, 0, c.dur, 5, 1.8);
+  c.textIn(ten, c.at(2, 'ten'), 'pop');
+  c.tl.to(alex, { ...POSES.cheer, headTilt: 0, duration: 0.4, ease: 'back.out(2)' }, c.t0 + c.at(2, 'minutes'));
+  c.expr(alex, 'laugh', c.at(2, 'minutes'));
+  c.textIn(week, c.at(2, 'week'), 'slam');                               // "...takes everyone else a week"
+  c.expr(o1, 'shocked', c.at(2, 'week', 0.1)); c.expr(o2, 'surprised', c.at(2, 'week', 0.2));
+  c.tl.to([o1, o2], { ...POSES.shrug, duration: 0.4, ease: 'sine.inOut' }, c.t0 + c.at(2, 'week', 0.1));
 });
 
 // ── 4. "Then, in the team meeting, a coworker shares an idea, and Alex says, 'That's a dumb idea.'"
@@ -77,20 +77,20 @@ PA.scene(PA.lines(3), { transition: 'slide' }, (c) => {
   table(c.bg, 960, 760, 560);
   const alex = c.stickman(c.mid, { x: 520, y: 1010, scale: 1.25, expr: 'neutral', facing: 1 });
   const cw = c.stickman(c.mid, { x: 1400, y: 1010, scale: 1.2, expr: 'happy', facing: -1, color: ALT });
-  c.idle(alex); c.idle(cw, 0, 5.1, 6, 1.3);
+  c.idle(alex); c.idle(cw, 0, c.dur, 6, 1.3);
   c.textIn(meet, 0.2, 'rise');
   // coworker shares an idea (~10.9 s)
   const b = bulb(c.fg, 1400, 260, 0.9);
-  c.tl.fromTo(b, { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.4, ease: 'back.out(2.5)', immediateRender: true }, c.t0 + 1.4);
-  c.tl.to(cw, { ...POSES.explain, lSh: -45, lEl: -70, rSh: -20, duration: 0.45, ease: 'back.out(1.6)' }, c.t0 + 1.4);
-  c.expr(cw, 'grin', 1.5);
-  c.expr(alex, 'unsure', 2.3);
+  c.tl.fromTo(b, { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.4, ease: 'back.out(2.5)', immediateRender: true }, c.t0 + c.at(3, 'shares'));
+  c.tl.to(cw, { ...POSES.explain, lSh: -45, lEl: -70, rSh: -20, duration: 0.45, ease: 'back.out(1.6)' }, c.t0 + c.at(3, 'shares'));
+  c.expr(cw, 'grin', c.at(3, 'shares', 0.1));
+  c.expr(alex, 'unsure', c.at(3, 'and Alex'));
   // "That's a dumb idea." (~13.6 s)
-  c.tl.to(alex, { ...POSES.point, duration: 0.3, ease: 'power2.out' }, c.t0 + 3.8);
-  c.textIn(dumb, 3.9, 'slam');
-  c.tl.to(b, { y: 520, rotation: 40, opacity: 0, duration: 0.6, ease: 'power2.in' }, c.t0 + 4.1);
-  c.expr(cw, 'sad', 4.1);
-  c.tl.to(cw, { ...POSES.sad, duration: 0.6, ease: 'sine.inOut' }, c.t0 + 4.1);
+  c.tl.to(alex, { ...POSES.point, duration: 0.3, ease: 'power2.out' }, c.t0 + c.at(3, 'dumb'));
+  c.textIn(dumb, c.at(3, 'dumb', 0.1), 'slam');
+  c.tl.to(b, { y: 520, rotation: 40, opacity: 0, duration: 0.6, ease: 'power2.in' }, c.t0 + c.at(3, 'dumb', 0.3));
+  c.expr(cw, 'sad', c.at(3, 'dumb', 0.3));
+  c.tl.to(cw, { ...POSES.sad, duration: 0.6, ease: 'sine.inOut' }, c.t0 + c.at(3, 'dumb', 0.3));
 });
 
 // ── 5. "The room goes quiet. After that, people stop sharing ideas with Alex, and the lunch invites dry up."
@@ -101,12 +101,12 @@ PA.scene(PA.lines(4), { transition: 'fade' }, (c) => {
   const ws = [900, 1130, 1360].map((x, i) => c.stickman(c.mid, { x, y: 1010, scale: 1.05, color: ALT, expr: 'unsure', facing: -1 }));
   c.idle(alex);
   c.textIn(sil, 0.25, 'fade');
-  c.expr(alex, 'unsure', 0.8);
+  c.expr(alex, 'unsure', c.at(4, 'quiet'));
   // people turn away and walk off (~17 s)
-  ws.forEach((w, i) => { c.tl.to(w, { facing: 1, duration: 0.2 }, c.t0 + 1.5 + i * 0.15); c.walk(w, 2150 + i * 200, 1.7 + i * 0.15, 1.8); });
-  c.textIn(lunch, 3.3, 'pop');
-  c.expr(alex, 'sad', 3.4);
-  c.tl.to(alex, { ...POSES.sad, x: 760, duration: 0.8, ease: 'sine.inOut' }, c.t0 + 3.4);
+  ws.forEach((w, i) => { c.walk(w, 2150 + i * 200, c.at(4, 'people') + i * 0.15, 1.8); });
+  c.textIn(lunch, c.at(4, 'lunch'), 'pop');
+  c.expr(alex, 'sad', c.at(4, 'lunch', 0.1));
+  c.tl.to(alex, { ...POSES.sad, x: 760, duration: 0.8, ease: 'sine.inOut' }, c.t0 + c.at(4, 'lunch', 0.1));
 });
 
 // ── 6. "When a team-lead job opens up, Alex doesn't get it, and has no idea why."
@@ -119,15 +119,15 @@ PA.scene(PA.lines(5, 5, 1.0), { transition: 'slide' }, (c) => {
   el('rect', { x: 290, y: 250, width: 260, height: 66, rx: 12, fill: CREAM }, door);
   const sign = el('text', { x: 420, y: 284, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'Anton', 'font-size': 44, fill: NAVY, 'letter-spacing': 2 }, door);
   sign.textContent = 'TEAM LEAD';
-  c.tl.fromTo(panel, { scaleX: 0.15, transformOrigin: '0% 50%' }, { scaleX: 1, duration: 0.35, ease: 'power3.in', immediateRender: true }, c.t0 + 1.8); // door slams shut
+  c.tl.fromTo(panel, { scaleX: 0.15, transformOrigin: '0% 50%' }, { scaleX: 1, duration: 0.35, ease: 'power3.in', immediateRender: true }, c.t0 + c.at(5, "doesn't")); // door slams shut
   const alex = c.stickman(c.mid, { x: 1180, y: 1010, scale: 1.35, expr: 'happy', facing: -1 });
   c.idle(alex);
   c.tl.to(alex, { ...POSES.point, lSh: -95, lean: 4, duration: 0.35 }, c.t0 + 0.4);  // reaches toward the door
-  c.expr(alex, 'surprised', 2.15);
-  c.tl.to(alex, { ...POSES.stand, duration: 0.3 }, c.t0 + 2.15);
-  c.textIn(why, 2.95, 'slam');                                 // "...no idea why"
-  c.tl.to(alex, { ...POSES.shrug, duration: 0.45, ease: 'back.out(1.6)' }, c.t0 + 2.95);
-  c.expr(alex, 'unsure', 3.0);
+  c.expr(alex, 'surprised', c.at(5, "doesn't", 0.35));
+  c.tl.to(alex, { ...POSES.stand, duration: 0.3 }, c.t0 + c.at(5, "doesn't", 0.35));
+  c.textIn(why, c.at(5, 'why'), 'slam');                                 // "...no idea why"
+  c.tl.to(alex, { ...POSES.shrug, duration: 0.45, ease: 'back.out(1.6)' }, c.t0 + c.at(5, 'why'));
+  c.expr(alex, 'unsure', c.at(5, 'why', 0.05));
 });
 
 window.TOTAL = PA.build({ seed: 23, slide: 1.5 }) // rendered with the older 1.5 s slide;

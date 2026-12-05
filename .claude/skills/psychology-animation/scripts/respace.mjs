@@ -75,3 +75,5 @@ fs.writeFileSync(path.join(proj, 'timings.json'), JSON.stringify(out, null, 1));
 const lateEnd = last - tim.at(-1).end;
 console.log(`respaced ${tim.length} lines, ${breaks.length} scene changes: ${tim.at(-1).end.toFixed(1)}s -> ${out.at(-1).end.toFixed(1)}s`);
 if (lateEnd > 0) console.log(`note: the last scene animates until ${lateEnd.toFixed(2)} s after the narration; give PA.lines() a longer tail if needed`);
+// rebuild index.html with the new timings so previews/checks don't read a stale page
+execFileSync('node', [path.join(here, 'render.mjs'), proj, '--duration', '0.04', '--out', path.join(os.tmpdir(), 'pa-respace.mp4')], { stdio: 'ignore' });

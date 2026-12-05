@@ -33,10 +33,10 @@ Pipeline: **script.txt → `tts.py` (Chatterbox) → `scenes.js` (GSAP + inline 
 
 ## Voice (Chatterbox, energetic happy-go-lucky narrator)
 `scripts/tts.py <projectDir>` reads `script.txt` (one narration line per row) and writes `voice.wav` and `timings.json` (start and end of each line; size the scenes and time reactions with these).
-- Delivery: `exaggeration 0.8` (expressive), `cfg 0.3` (keeps the pace from running too fast; about 210 words per minute), `temperature 0.85`.
-- Post chain (ffmpeg): trims only leading and trailing silence (natural pauses stay), pitch +1 semitone, tempo ×0.95, mud cut, +3 dB presence at 3 kHz, de-ess, sparkle shelf, punchy compression, no reverb, loudnorm −16 LUFS.
+- Delivery: clear and unhurried, about **170 words per minute**: `exaggeration 0.5` (lively but not rushed; higher values speed Chatterbox up), `cfg 0.3` (slower pacing), `temperature 0.7` (cleaner articulation), tempo ×0.82.
+- Post chain (ffmpeg): trims only leading and trailing silence (natural pauses stay), pitch +1 semitone, tempo ×0.82, mud cut, +3 dB presence at 3 kHz, de-ess, sparkle shelf, punchy compression, no reverb, loudnorm −16 LUFS.
 - Write lines upbeat and conversational, with exclamation marks ("Hey! Here's the thing!"). For a specific voice timbre, pass `--ref voice.wav` (a 5–15 s clip of an upbeat male voice you have rights to).
-- Options: `--pitch 1 --tempo 0.95 --cfg 0.3 --pause 0.45 --lead 0.1 --exaggeration 0.8 --seed 42`.
+- Options: `--pitch 1 --tempo 0.82 --cfg 0.3 --pause 0.45 --lead 0.1 --exaggeration 0.5 --temperature 0.7 --seed 42`.
 
 ## Setup (once)
 ```bash

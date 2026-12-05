@@ -313,7 +313,8 @@
   const TIMINGS = window.TIMINGS || [];
   function cue(i, sub, off = 0) {
     const L = TIMINGS[i]; if (!L) return 0;
-    const k = sub ? Math.max(0, L.text.indexOf(sub)) / L.text.length : 0;
+    if (sub && L.text.indexOf(sub) < 0) throw new Error(`cue "${sub}" not found in narration line ${i}: "${L.text}"`);
+    const k = sub ? L.text.indexOf(sub) / L.text.length : 0;
     return L.start + k * (L.end - L.start) + off;
   }
   // Duration of a scene that covers narration lines i..j (inclusive). Scenes cut 0.2 s before their first line;

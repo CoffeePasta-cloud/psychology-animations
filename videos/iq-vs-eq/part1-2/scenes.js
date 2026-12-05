@@ -84,7 +84,7 @@ PA.scene(PA.lines(3), { transition: 'slide' }, (c) => {
   c.tl.fromTo(b, { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.4, ease: 'back.out(2.5)', immediateRender: true }, c.t0 + c.at(3, 'shares'));
   c.tl.to(cw, { ...POSES.explain, lSh: -45, lEl: -70, rSh: -20, duration: 0.45, ease: 'back.out(1.6)' }, c.t0 + c.at(3, 'shares'));
   c.expr(cw, 'grin', c.at(3, 'shares', 0.1));
-  c.expr(alex, 'unsure', c.at(3, 'and Alex'));
+  c.expr(alex, 'unsure', c.at(3, 'And Alex'));
   // "That's a dumb idea." (~13.6 s)
   c.tl.to(alex, { ...POSES.point, duration: 0.3, ease: 'power2.out' }, c.t0 + c.at(3, 'dumb'));
   c.textIn(dumb, c.at(3, 'dumb', 0.1), 'slam');

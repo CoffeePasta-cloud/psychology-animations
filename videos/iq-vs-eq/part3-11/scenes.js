@@ -76,11 +76,11 @@ PA.scene(lines(3), { transition: 'slide' }, (c) => {
   c.textIn(trust, 0.2, 'rise');
   [[420, 0.2], [1500, 0.35], [220, 0.5], [1700, 0.65]].forEach(([x, d], i) => c.walk(team[i], x, d, 1.3));
   const sign = R.bubble(c.fg, 960, 150, 'TEAM LEAD', { w: 420, h: 120, size: 64, fill: R.COLORS.CREAM });
-  pop(c, sign.g, c.at(3, 'team-lead'));
-  c.textIn(big, c.at(3, 'team-lead'), 'slam');
-  pose(c, sam, POSES.cheer, c.at(3, 'team-lead'));
-  c.expr(sam, 'laugh', c.at(3, 'team-lead'));
-  team.forEach((m, i) => { pose(c, m, POSES.cheer, c.at(3, 'team-lead', 0.1 + i * 0.08)); c.expr(m, 'grin', c.at(3, 'team-lead', 0.1 + i * 0.08)); });
+  pop(c, sign.g, c.at(3, 'team leader'));
+  c.textIn(big, c.at(3, 'team leader'), 'slam');
+  pose(c, sam, POSES.cheer, c.at(3, 'team leader'));
+  c.expr(sam, 'laugh', c.at(3, 'team leader'));
+  team.forEach((m, i) => { pose(c, m, POSES.cheer, c.at(3, 'team leader', 0.1 + i * 0.08)); c.expr(m, 'grin', c.at(3, 'team leader', 0.1 + i * 0.08)); });
 });
 
 // 4 "What's the difference between these two? IQ and EQ."
@@ -119,8 +119,8 @@ PA.scene(lines(5), { transition: 'slide' }, (c) => {
   c.tl.fromTo(pz.b, { x: 120 }, { x: 0, duration: 0.5, ease: 'back.out(2)' }, c.t0 + c.at(5, 'patterns'));
   fadeIn(c, pz.g, c.at(5, 'solve'));
   c.expr(man, 'happy', c.at(5, 'patterns', 0.4));
-  pose(c, man, POSES.cheer, c.at(5, 'pick up'));
-  c.expr(man, 'grin', c.at(5, 'pick up'));
+  pose(c, man, POSES.cheer, c.at(5, 'learn new'));
+  c.expr(man, 'grin', c.at(5, 'learn new'));
 });
 
 // 6 "The average score is 100, and most people land somewhere between 85 and 115."
@@ -137,7 +137,7 @@ PA.scene(lines(6), { transition: 'fade' }, (c) => {
   c.tl.to(bc.band, { opacity: 0.35, duration: 0.5 }, c.t0 + c.at(6, 'between'));
   c.textIn(n85, c.at(6, '85'), 'pop');
   c.textIn(n115, c.at(6, '115'), 'pop');
-  c.expr(man, 'grin', c.at(6, 'most'));
+  c.expr(man, 'grin', c.at(6, 'Most'));
 });
 
 // ── 5. WHAT IS EQ ─────────────────────────────────────────────────────────
@@ -154,7 +154,7 @@ PA.scene(lines(7), { transition: 'slide' }, (c) => {
   c.tl.to(h.g, { scale: 0.85, duration: 0.3, yoyo: true, repeat: 9, ease: 'sine.inOut' }, c.t0 + c.at(7, 'emotional', 0.5));
   const faces = [[480, 380, 'happy', 'notice'], [1440, 360, 'sad', 'understand'], [400, 720, 'shocked', 'handle'], [1520, 700, 'worried', 'handle']];
   faces.forEach(([x, y, e, cue], i) => { const f = R.face(c.fg, x, y, 60, e, i % 2 ? K.ALT : K.NAVY); pop(c, f.g, c.at(7, cue, i === 3 ? 0.25 : 0)); c.tl.to(f.g, { y: '-=24', duration: 0.9, yoyo: true, repeat: 5, ease: 'sine.inOut' }, c.t0 + 0.2 + i * 0.2); });
-  pose(c, man, POSES.explain, c.at(7, 'your own'));
+  pose(c, man, POSES.explain, c.at(7, 'Your own'));
   pose(c, man, { ...POSES.explain, lSh: -45, lEl: -70, rSh: -20 }, c.at(7, 'other people'));
 });
 
@@ -182,7 +182,7 @@ PA.scene(lines(9), { transition: 'slide' }, (c) => {
   const man = c.stickman(c.mid, { x: 960, y: 1010, scale: 0.55, expr: 'surprised' });
   c.idle(man, 0, c.dur, 4, 1);
   c.textIn(q, 0.1, 'pop');
-  c.tl.to(man, { scale: 1.3, duration: 0.9, ease: 'back.out(1.4)' }, c.t0 + c.at(9, 'Honestly'));   // baby grows up
+  c.tl.to(man, { scale: 1.3, duration: 0.9, ease: 'back.out(1.4)' }, c.t0 + c.at(9, 'answer'));   // baby grows up
   c.textIn(both, c.at(9, 'both'), 'slam');
   pose(c, man, POSES.shrug, c.at(9, 'both'));
   c.expr(man, 'grin', c.at(9, 'both'));
@@ -211,11 +211,11 @@ PA.scene(lines(10), { transition: 'fade' }, (c) => {
 // 11 "EQ is similar. You start out with a certain temperament, but you learn a lot of your emotional skills from the people around you and from what you go through."
 PA.scene(lines(11), { transition: 'slide' }, (c) => {
   const learned = c.bigText(c.bg, 'LEARNED', { mode: 'behind', color: 'ghost', size: 400, y: 380 });
-  const temp = c.bigText(c.fg, 'TEMPERAMENT', { mode: 'top', color: 'cream', size: 110, y: 100 });
+  const temp = c.bigText(c.fg, 'PERSONALITY', { mode: 'top', color: 'cream', size: 110, y: 100 });
   const kid = c.stickman(c.mid, { x: 1180, y: 1010, scale: 0.75, expr: 'unsure', facing: -1 });
   const adult = c.stickman(c.mid, { x: 700, y: 1010, scale: 1.3, expr: 'happy', facing: 1, opacity: 0 });
   c.idle(kid, 0, c.dur, 5, 1.1); c.idle(adult);
-  c.textIn(temp, c.at(11, 'temperament'), 'rise');
+  c.textIn(temp, c.at(11, 'personality'), 'rise');
   c.tl.to(adult, { opacity: 1, duration: 0.4 }, c.t0 + c.at(11, 'learn'));
   c.textIn(learned, c.at(11, 'learn'), 'slam');
   pose(c, adult, POSES.explain, c.at(11, 'learn', 0.2));
@@ -256,8 +256,8 @@ PA.scene(lines(14), { transition: 'slide' }, (c) => {
   c.tl.to(car.g, { y: '-=8', duration: 0.15, yoyo: true, repeat: Math.floor(c.dur / 0.15), ease: 'sine.inOut', data: 'ambient' }, c.t0);
   c.textIn(eng, c.at(14, 'engine'), 'pop');
   c.textIn(whl, c.at(14, 'steering'), 'pop');
-  c.tl.to([eng, whl], { opacity: 0, duration: 0.3 }, c.t0 + c.at(14, 'A huge'));
-  c.tl.to(car.g, { x: '+=420', rotation: 18, transformOrigin: '50% 100%', duration: 0.7, ease: 'power3.in' }, c.t0 + c.at(14, 'A huge'));     // swerves...
+  c.tl.to([eng, whl], { opacity: 0, duration: 0.3 }, c.t0 + c.at(14, 'A big'));
+  c.tl.to(car.g, { x: '+=420', rotation: 18, transformOrigin: '50% 100%', duration: 0.7, ease: 'power3.in' }, c.t0 + c.at(14, 'A big'));     // swerves...
   c.textIn(crash, c.at(14, 'crash'), 'slam');
   c.tl.to(car.g, { x: 960, rotation: 0, duration: 0.6, ease: 'back.out(1.5)' }, c.t0 + c.at(14, 'You want'));   // ...back on track
   c.textIn(both, c.at(14, 'You want'), 'pop');
@@ -292,13 +292,13 @@ PA.scene(lines(16), { transition: 'slide' }, (c) => {
   c.textIn(no, c.at(16, 'overnight'), 'slam');
   c.expr(man, 'unsure', c.at(16, 'overnight'));
   pose(c, man, POSES.shrug, c.at(16, 'overnight'));
-  c.tl.to([thirty, no], { opacity: 0, duration: 0.3 }, c.t0 + c.at(16, 'Your knowledge'));
+  c.tl.to([thirty, no], { opacity: 0, duration: 0.3 }, c.t0 + c.at(16, 'your knowledge'));
   const ch = R.chart(c.mid, 1200, 900, 1000, 460);
-  fadeIn(c, ch.g, c.at(16, 'Your knowledge', 0.1));
-  draw(c, ch.path, ch.len, c.at(16, 'Your knowledge', 0.2), 2.4);
-  c.textIn(slow, c.at(16, 'keep growing'), 'pop');
-  pose(c, man, { ...POSES.point, lSh: 110 }, c.at(16, 'keep growing'));
-  c.expr(man, 'grin', c.at(16, 'keep growing'));
+  fadeIn(c, ch.g, c.at(16, 'your knowledge', 0.1));
+  draw(c, ch.path, ch.len, c.at(16, 'your knowledge', 0.2), 2.4);
+  c.textIn(slow, c.at(16, 'can grow'), 'pop');
+  pose(c, man, { ...POSES.point, lSh: 110 }, c.at(16, 'can grow'));
+  c.expr(man, 'grin', c.at(16, 'can grow'));
 });
 
 // 17 "EQ is the good news. Studies show emotional-intelligence training works. You can practice it the way you'd practice riding a bike."
@@ -427,10 +427,10 @@ PA.scene(lines(24), { transition: 'fade' }, (c) => {
   const b = R.bubble(c.fg, 1430, 400, 'I FEEL ANGRY', { tail: 'left', w: 520 });
   pop(c, b.g, c.at(24, 'I feel'));
   pose(c, man, POSES.explain, c.at(24, 'I feel'));
-  c.tl.to(scr.g, { opacity: 0, scale: 0.3, transformOrigin: '50% 50%', duration: 0.6 }, c.t0 + c.at(24, 'heat'));
-  c.expr(man, 'neutral', c.at(24, 'heat'));
-  pose(c, man, POSES.stand, c.at(24, 'heat'), 0.6, 'sine.inOut');
-  c.expr(man, 'happy', c.at(24, 'feeling.'));
+  c.tl.to(scr.g, { opacity: 0, scale: 0.3, transformOrigin: '50% 50%', duration: 0.6 }, c.t0 + c.at(24, 'make the'));
+  c.expr(man, 'neutral', c.at(24, 'make the'));
+  pose(c, man, POSES.stand, c.at(24, 'make the'), 0.6, 'sine.inOut');
+  c.expr(man, 'happy', c.at(24, 'smaller'));
 });
 
 // 25 "Two: pause before you react, even if it's one deep breath."

@@ -35,6 +35,7 @@ Pipeline: **script.txt → `tts.py` (Chatterbox) → `scenes.js` (GSAP + inline 
 `scripts/tts.py <projectDir>` reads `script.txt` (one narration line per row) and writes `voice.wav` and `timings.json` (start and end of each line; size the scenes and time reactions with these).
 - Delivery: clear and unhurried, about **170 words per minute**: `exaggeration 0.5` (lively but not rushed; higher values speed Chatterbox up), `cfg 0.3` (slower pacing), `temperature 0.7` (cleaner articulation), tempo ×0.82.
 - Post chain (ffmpeg): trims only leading and trailing silence (natural pauses stay), pitch +1 semitone, tempo ×0.82, mud cut, +3 dB presence at 3 kHz, de-ess, sparkle shelf, punchy compression, no reverb, loudnorm −16 LUFS.
+- **Simple English, for non-native speakers:** short sentences (one idea each, about 15 words max), common everyday words, no idioms or slang ("dry up", "not my thing", "crack a problem"), no rare words (say "personality", not "temperament"). Explain any technical term right after you say it. Repeat the subject instead of using unclear pronouns.
 - Write lines upbeat and conversational, with exclamation marks ("Hey! Here's the thing!"). For a specific voice timbre, pass `--ref voice.wav` (a 5–15 s clip of an upbeat male voice you have rights to).
 - Options: `--pitch 1 --tempo 0.82 --cfg 0.3 --pause 0.45 --lead 0.1 --exaggeration 0.5 --temperature 0.7 --seed 42`.
 
@@ -72,7 +73,7 @@ window.TOTAL = PA.build({ seed: 11, slide: 1.0, distance: 2.6, ease: 'power3.inO
 ```
 Narration timing (from `timings.json`, injected as `window.TIMINGS`):
 - `PA.lines(i, j)` returns the duration of a scene covering narration lines `i` to `j`. Scenes cut 0.2 s before their first line, and the last scene gets 1.6 s of tail. **Size every scene with `PA.lines()`**: `respace.mjs` reads it to know where the scene changes are.
-- `c.at(i, 'word', offset)` returns the scene-local time when `'word'` is spoken in line `i`. It's estimated from the word's character position, so it's usually within about 0.3 s.
+- `c.at(i, 'word', offset)` returns the scene-local time when `'word'` is spoken in line `i`. The word must appear in that line exactly (case-sensitive), or the page throws an error; after editing the script, fix the cues. It's estimated from the word's character position, so it's usually within about 0.3 s.
 - Write scenes in terms of these, never hard-coded seconds, so regenerating the voice keeps everything in sync.
 
 Rig state (all tweenable with GSAP) is `x, y` (feet), `scale, rot (whole body, e.g. -90 to lie down), lean, headTilt, facing (-1..1, shifts the mouth), lSh, lEl, rSh, rEl, lHip, lKnee, rHip, rKnee, bob, smile (-1..1), open (0..1), mouthW, opacity`. Angles are in degrees, with 0 hanging straight down.

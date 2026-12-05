@@ -1,32 +1,32 @@
 [
  {
-  "text": "Imagine two people walk into the same office on the same Monday morning.",
+  "text": "Imagine two people. They start work at the same office on the same Monday morning.",
   "start": 0.1,
-  "end": 4.509
+  "end": 5.038
  },
  {
   "text": "The first one is Alex. Alex is a genius.",
-  "start": 5.459,
-  "end": 8.772
+  "start": 5.988,
+  "end": 8.996
  },
  {
-  "text": "Alex can crack in ten minutes a problem that takes everyone else a week.",
-  "start": 9.242,
-  "end": 13.2
+  "text": "Alex can solve a hard problem in ten minutes. Other people need a whole week.",
+  "start": 9.52,
+  "end": 13.051
  },
  {
-  "text": "Then, in the team meeting, a coworker shares an idea, and Alex says, \"That's a dumb idea.\"",
-  "start": 14.375,
-  "end": 20.199
+  "text": "In a team meeting, a coworker shares an idea. And Alex says, \"That's a dumb idea.\"",
+  "start": 14.271,
+  "end": 20.361
  },
  {
-  "text": "The room goes quiet. After that, people stop sharing ideas with Alex, and the lunch invites dry up.",
-  "start": 20.838,
-  "end": 26.42
+  "text": "The room goes quiet. After that, people stop sharing ideas with Alex. And nobody asks Alex to lunch anymore.",
+  "start": 20.894,
+  "end": 27.544
  },
  {
-  "text": "When a team-lead job opens up, Alex doesn't get it, and has no idea why.",
-  "start": 27.37,
-  "end": 31.946
+  "text": "Then a team leader job opens up. Alex doesn't get it, and Alex doesn't know why.",
+  "start": 28.532,
+  "end": 32.964
  }
 ]

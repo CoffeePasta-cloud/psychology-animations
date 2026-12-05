@@ -109,7 +109,7 @@ PA.scene(lines(5), { transition: 'slide' }, (c) => {
   c.idle(man);
   c.textIn(iq, 0.1, 'slam');
   c.textIn(sub, c.at(5, 'intelligence'), 'rise');
-  const words = [['REASON', 'reason'], ['SOLVE', 'solve'], ['PATTERNS', 'patterns'], ['LEARN', 'pick up']];
+  const words = [['THINK', 'think'], ['SOLVE', 'solve'], ['PATTERNS', 'patterns'], ['LEARN', 'learn new']];
   words.forEach(([w, cue], i) => {
     const t = c.bigText(c.fg, w, { mode: 'free', color: i % 2 ? 'navy' : 'deep', x: 1420, y: 330 + i * 150, size: 120, rot: -3 + i * 2 });
     c.textIn(t, c.at(5, cue), 'pop');
@@ -152,7 +152,7 @@ PA.scene(lines(7), { transition: 'slide' }, (c) => {
   c.textIn(sub, c.at(7, 'emotional'), 'rise');
   pop(c, h.g, c.at(7, 'emotional'), 0.7);
   c.tl.to(h.g, { scale: 0.85, duration: 0.3, yoyo: true, repeat: 9, ease: 'sine.inOut' }, c.t0 + c.at(7, 'emotional', 0.5));
-  const faces = [[480, 380, 'happy', 'notice'], [1440, 360, 'sad', 'understand'], [400, 720, 'shocked', 'handle'], [1520, 700, 'worried', 'handle']];
+  const faces = [[480, 380, 'happy', 'notice'], [1440, 360, 'sad', 'understand'], [400, 720, 'shocked', 'control'], [1520, 700, 'worried', 'control']];
   faces.forEach(([x, y, e, cue], i) => { const f = R.face(c.fg, x, y, 60, e, i % 2 ? K.ALT : K.NAVY); pop(c, f.g, c.at(7, cue, i === 3 ? 0.25 : 0)); c.tl.to(f.g, { y: '-=24', duration: 0.9, yoyo: true, repeat: 5, ease: 'sine.inOut' }, c.t0 + 0.2 + i * 0.2); });
   pose(c, man, POSES.explain, c.at(7, 'Your own'));
   pose(c, man, { ...POSES.explain, lSh: -45, lEl: -70, rSh: -20 }, c.at(7, 'other people'));
@@ -167,7 +167,7 @@ PA.scene(lines(8), { transition: 'fade' }, (c) => {
   c.textIn(gol, c.at(8, 'Goleman'), 'rise');
   c.textIn(five, c.at(8, 'five'), 'slam');
   pose(c, man, POSES.shrug, c.at(8, 'five'));
-  const parts = [['SELF-AWARENESS', 'self-aware', 380, 360], ['SELF-CONTROL', 'self-control', 1560, 360], ['MOTIVATION', 'motivation', 360, 620], ['EMPATHY', 'empathy', 1560, 620], ['SOCIAL SKILLS', 'social', 960, 170]];
+  const parts = [['SELF-AWARENESS', 'knowing', 380, 360], ['SELF-CONTROL', 'controlling', 1560, 360], ['MOTIVATION', 'motivation', 360, 620], ['EMPATHY', 'empathy', 1560, 620], ['SOCIAL SKILLS', 'social', 960, 170]];
   parts.forEach(([w, cue, x, y], i) => { const t = c.bigText(c.fg, w, { mode: 'free', color: i % 2 ? 'navy' : 'cream', x, y, size: 84, rot: (i % 2 ? 4 : -4) }); c.textIn(t, c.at(8, cue), 'pop'); });
   c.tl.to(gol, { opacity: 0, duration: 0.3 }, c.t0 + c.at(8, 'social', -0.3));
   c.expr(man, 'grin', c.at(8, 'empathy'));

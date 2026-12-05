@@ -86,7 +86,8 @@ def check(path, want):
         if w.probability < 0.45: return False, f'unclear "{w.word.strip()}" ({w.probability:.2f})'
         core = re.sub(r'[^a-z]', '', w.word.lower())
         # short words in the middle of a sentence only: words before . , ? ! are naturally longer
-        if 0 < len(core) <= 3 and not re.search(r'[.,?!:;]$', w.word.strip()) and w.end - w.start > 0.45: return False, f'dragged "{w.word.strip()}" ({w.end - w.start:.2f}s)'
+        acronym = re.sub(r'[^A-Za-z]', '', w.word).isupper()   # "IQ", "EQ" are spelled out, naturally longer
+        if 0 < len(core) <= 3 and not acronym and not re.search(r'[.,?!:;]$', w.word.strip()) and w.end - w.start > 0.45: return False, f'dragged "{w.word.strip()}" ({w.end - w.start:.2f}s)'
     return True, ''
 
 if todo:
@@ -94,7 +95,7 @@ if todo:
     from qwen_tts import Qwen3TTSModel
     torch.set_num_threads(os.cpu_count())
     dev = 'cuda:0' if torch.cuda.is_available() else 'cpu'
-    dt = torch.bfloat16 if dev != 'cpu' else torch.float32
+    dt = torch.bfloat16   # also on CPU: peak ~6 GB instead of 14+ GB in float32, same speed
     ref, ref_text = a.ref, a.ref_text
     if not ref:
         ref, ref_text = os.path.join(cache, 'ref.wav'), a.ref_line

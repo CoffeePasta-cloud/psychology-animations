@@ -72,6 +72,8 @@ hdr.writeUInt32LE(sr, 24); hdr.writeUInt32LE(sr * bps, 28); hdr.writeUInt16LE(bp
 hdr.write('data', 36); hdr.writeUInt32LE(pcm.length, 40);
 fs.writeFileSync(wavPath, Buffer.concat([hdr, pcm]));
 fs.writeFileSync(path.join(proj, 'timings.json'), JSON.stringify(out, null, 1));
+const late = breaks.map((br) => ({ line: br.line, over: br.settle - tim[br.line - 1].end, by: br.by })).filter((x) => x.over > 0.5);
+late.forEach((x) => console.log(`warning: before line ${x.line} the scene keeps animating ${x.over.toFixed(2)} s after the narration (max 0.5): ${JSON.stringify(x.by)}; start it earlier, shorten it or mark it data:'ambient'`));
 const lateEnd = last - tim.at(-1).end;
 console.log(`respaced ${tim.length} lines, ${breaks.length} scene changes: ${tim.at(-1).end.toFixed(1)}s -> ${out.at(-1).end.toFixed(1)}s`);
 if (lateEnd > 0) console.log(`note: the last scene animates until ${lateEnd.toFixed(2)} s after the narration; give PA.lines() a longer tail if needed`);

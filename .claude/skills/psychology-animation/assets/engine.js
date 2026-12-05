@@ -252,8 +252,9 @@
     }
     const st = { t: 0 };
     tl.set(g, { attr: { opacity: 1 } }, at);
+    tl.to({}, { duration: Math.min(0.4, c.life) }, at);   // the scene change waits only for the burst itself
     tl.fromTo(st, { t: 0 }, {
-      t: c.life, duration: c.life, ease: 'none', immediateRender: false,
+      t: c.life, duration: c.life, ease: 'none', immediateRender: false, data: 'ambient',
       onUpdate() {
         parts.forEach((q) => {
           const t = Math.min(st.t, q.life), k = c.drag, e = (1 - Math.exp(-k * t)) / k;
@@ -266,7 +267,7 @@
         });
       },
     }, at);
-    tl.set(g, { attr: { opacity: 0 } }, at + c.life);
+    tl.set(g, { attr: { opacity: 0 }, data: 'ambient' }, at + c.life);
     return g;
   }
   // Expanding shockwave ring.
@@ -284,9 +285,9 @@
       const y = (o.y0 ?? 80) + rnd() * ((o.y1 ?? 1000) - (o.y0 ?? 80)), len = 160 + rnd() * 320;
       const ln = el('line', { x1: 0, y1: y, x2: len, y2: y, stroke: o.color || '#FBEBD9', 'stroke-width': 6 + rnd() * 6, 'stroke-linecap': 'round', opacity: 0.55 }, g);
       const d0 = rnd() * dur * 0.6;
-      tl.fromTo(ln, { x: dir > 0 ? -len - 50 : W + 50 }, { x: dir > 0 ? W + 50 : -len - 50, duration: 0.35 + rnd() * 0.25, ease: 'none', immediateRender: false, repeat: Math.max(0, Math.floor((dur - d0) / 0.5) - 1) }, at + d0);
+      tl.fromTo(ln, { x: dir > 0 ? -len - 50 : W + 50 }, { x: dir > 0 ? W + 50 : -len - 50, duration: 0.35 + rnd() * 0.25, ease: 'none', immediateRender: false, data: 'ambient', repeat: Math.max(0, Math.floor((dur - d0) / 0.5) - 1) }, at + d0);
     }
-    tl.set(g, { attr: { opacity: 0 } }, at + dur);
+    tl.set(g, { attr: { opacity: 0 }, data: 'ambient' }, at + dur);
     return g;
   }
 
@@ -381,18 +382,18 @@
         textIn: (node, at, kind = 'pop', fx) => {
           const from = { pop: { scale: 0.6, opacity: 0 }, rise: { y: 80, opacity: 0 }, slam: { scale: 1.6, opacity: 0 }, fade: { opacity: 0 } }[kind];
           master.fromTo(node, { ...from, transformOrigin: '50% 50%' }, { scale: 1, y: 0, opacity: 1, duration: 0.45, ease: kind === 'fade' ? 'sine.out' : 'back.out(1.8)', immediateRender: true }, t + at);
-          // automatic flair at the word's position (o.fx === false to skip)
+          // automatic halo ring (+ small shake for slams) at the word's position (fx === false to skip)
           const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(node.parentNode.getAttribute('transform') || '');
           if (fx !== false && m) {
             const x = +m[1], y = +m[2], layer = node.parentNode.parentNode;
-            if (kind === 'slam') { shake(master, t + at + 0.12, 14, 0.4); ring(master, layer, x, y, t + at + 0.12, { r: 320 }); burst(master, layer, x, y, t + at + 0.12, { kind: 'star', n: 8, power: 1.6 }); }
-            if (kind === 'pop') burst(master, layer, x, y, t + at + 0.1, { kind: 'star', n: 5 });
+            if (kind === 'slam') { shake(master, t + at + 0.12, 14, 0.4); ring(master, layer, x, y, t + at + 0.12, { r: 340 }); }
+            if (kind === 'pop') ring(master, layer, x, y, t + at + 0.1, { r: 200, width: 10 });
           }
         },
-        // pop a prop in (scale from 0) with sparkles at its centre
+        // pop a prop in (scale from 0) with a halo ring at its centre
         popIn: (g, at, s = 1, fx = true) => {
           master.fromTo(g, { scale: 0, transformOrigin: '50% 50%' }, { scale: s, duration: 0.4, ease: 'back.out(2.5)', immediateRender: true }, t + at);
-          if (fx) { const p = center(g); burst(master, g.parentNode, p[0], p[1], t + at + 0.1, { kind: 'star', n: 6 }); }
+          if (fx) { const p = center(g); ring(master, g.parentNode, p[0], p[1], t + at + 0.1, { r: 180, width: 10 }); }
         },
         // effects (times are scene-local)
         shake: (at, amp, d) => shake(master, t + at, amp, d),
@@ -429,7 +430,7 @@
       sc.build(ctx);
       sc.settle = t;
       master.getChildren(false, true, true).forEach((tw) => {
-        if (!before.has(tw) && tw.data !== 'ambient') sc.settle = Math.max(sc.settle, tw.startTime() + tw.totalDuration());
+        if (!before.has(tw) && tw.data !== 'ambient') { const e = tw.startTime() + tw.totalDuration(); if (e > sc.settle) { sc.settle = e; sc.settleBy = { start: +(tw.startTime() - t).toFixed(2), dur: +tw.totalDuration().toFixed(2), vars: Object.keys(tw.vars).filter((k) => !['duration', 'ease', 'immediateRender'].includes(k)).join(',') }; } }
       });
       if (i > 0) {
         const prev = scenes[i - 1];
@@ -475,7 +476,7 @@
       t += sc.duration;
     });
     // scene changes, for respace.mjs (sets the narration gaps so every animation finishes before its scene changes)
-    window.BREAKS = scenes.slice(1).map((sc, i) => ({ line: sc.firstLine, kind: sc.opts.transition || 'slide', settle: scenes[i].settle }));
+    window.BREAKS = scenes.slice(1).map((sc, i) => ({ line: sc.firstLine, kind: sc.opts.transition || 'slide', settle: scenes[i].settle, by: scenes[i].settleBy }));
     window.LAST_SETTLE = scenes.length ? scenes[scenes.length - 1].settle : 0;
     window.SLIDE = SLIDE; window.FADE = FADE;
     master.eventCallback('onUpdate', draw);

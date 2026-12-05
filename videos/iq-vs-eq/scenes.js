@@ -85,7 +85,7 @@ PA.scene(PA.lines(2), { transition: 'fade' }, (c) => {
   c.expr(o1, 'shocked', c.at(2, 'week', 0.1)); c.expr(o2, 'surprised', c.at(2, 'week', 0.2));
   c.tl.to([o1, o2], { ...POSES.shrug, duration: 0.4, ease: 'sine.inOut' }, c.t0 + c.at(2, 'week', 0.1));
   c.burst(c.mid, 930, 330, 0.3, { kind: 'spark' });
-  c.burst(c.mid, 930, 330, 1.5, { kind: 'star' });
+  c.ring(c.mid, 930, 330, 1.5, { r: 260 });
   c.hop(alex, c.at(2, 'minutes'), 80);
   c.burst(c.fg, 1520, 500, c.at(2, 'week', 0.2), { kind: 'smoke', n: 8, colors: ['#FBEBD9'] });
 });
@@ -108,12 +108,12 @@ PA.scene(PA.lines(3), { transition: 'slide' }, (c) => {
   // "That's a dumb idea." (~13.6 s)
   c.tl.to(alex, { ...POSES.point, duration: 0.3, ease: 'power2.out' }, c.t0 + c.at(3, 'dumb'));
   c.textIn(dumb, c.at(3, 'dumb', 0.1), 'slam');
-  c.tl.to(b, { y: 520, rotation: 40, opacity: 0, duration: 0.6, ease: 'power2.in' }, c.t0 + c.at(3, 'dumb', 0.3));
+  c.tl.to(b, { y: 520, rotation: 40, opacity: 0, duration: 0.4, ease: 'power2.in' }, c.t0 + c.at(3, 'dumb', 0.25));
   c.expr(cw, 'sad', c.at(3, 'dumb', 0.3));
   c.tl.to(cw, { ...POSES.sad, duration: 0.6, ease: 'sine.inOut' }, c.t0 + c.at(3, 'dumb', 0.3));
   c.punch(c.at(3, 'dumb', 0.1), 0.1, 960, 430);
-  c.burst(c.fg, 1400, 780, c.at(3, 'dumb', 0.9), { kind: 'debris', n: 14, power: 0.5, colors: ['#F2B48F'] });
-  c.burst(c.fg, 1400, 780, c.at(3, 'dumb', 0.9), { kind: 'spark', n: 10 });
+  c.burst(c.fg, 1400, 780, c.at(3, 'dumb', 0.65), { kind: 'debris', n: 14, power: 0.5, colors: ['#F2B48F'] });
+  c.burst(c.fg, 1400, 780, c.at(3, 'dumb', 0.65), { kind: 'spark', n: 10 });
 });
 
 // ── 5. "The room goes quiet. After that, people stop sharing ideas with Alex, and the lunch invites dry up."
@@ -366,7 +366,7 @@ PA.scene(lines(15), { transition: 'slide' }, (c) => {
   const man = c.stickman(c.mid, { x: 960, y: 1010, scale: 0.55, expr: 'surprised' });
   c.idle(man, 0, c.dur, 4, 1);
   c.textIn(q, 0.1, 'pop');
-  c.tl.to(man, { scale: 1.3, duration: 0.9, ease: 'back.out(1.4)' }, c.t0 + c.at(15, 'answer'));   // baby grows up
+  c.tl.to(man, { scale: 1.3, duration: 0.9, ease: 'back.out(1.4)' }, c.t0 + c.at(15, 'Well'));   // baby grows up
   c.textIn(both, c.at(15, 'both'), 'slam');
   pose(c, man, POSES.shrug, c.at(15, 'both'));
   c.expr(man, 'grin', c.at(15, 'both'));
@@ -391,7 +391,7 @@ PA.scene(lines(16), { transition: 'fade' }, (c) => {
   pop(c, book.g, c.at(16, 'reading'), 0.7);
   pose(c, t1, POSES.cheer, c.at(16, 'school')); pose(c, t2, POSES.explain, c.at(16, 'reading'));
   c.expr(t2, 'grin', c.at(16, 'world'));
-  c.burst(c.fg, 660, 650, c.at(16, 'genes'), { kind: 'star', n: 8 });
+  c.ring(c.fg, 660, 650, c.at(16, 'genes'), { r: 260 });
 });
 
 // 11 "EQ is similar. You start out with a certain temperament, but you learn a lot of your emotional skills from the people around you and from what you go through."
@@ -435,7 +435,8 @@ PA.scene(lines(18, 19), { transition: 'fade' }, (c) => {
 
 // 14 "Think of a car. IQ is the engine, and EQ is the steering wheel. A big engine with no steering wheel will crash faster. You want both!"
 PA.scene(lines(20), { transition: 'slide' }, (c) => {
-  PA.el('rect', { x: -300, y: 985, width: 2520, height: 26, rx: 13, fill: K.DEEP }, c.bg);   // road
+  PA.el('rect', { x: -300, y: 985, width: 2520, height: 300, fill: K.DEEP }, c.bg);   // ground fills the bottom
+  PA.el('rect', { x: -300, y: 985, width: 2520, height: 10, fill: '#9A4429' }, c.bg);
   const car = R.car(c.mid, -500, 905, 1.1);
   const eng = c.bigText(c.fg, 'IQ = ENGINE', { mode: 'free', color: 'cream', x: 600, y: 230, size: 120, rot: -4 });
   const whl = c.bigText(c.fg, 'EQ = WHEEL', { mode: 'free', color: 'navy', x: 1340, y: 380, size: 120, rot: 4 });
@@ -451,7 +452,7 @@ PA.scene(lines(20), { transition: 'slide' }, (c) => {
   c.textIn(eng, c.at(20, 'engine'), 'pop');
   c.burst(c.fg, 1220, 800, c.at(20, 'engine'), { kind: 'spark' });
   c.tl.to(car.g, { rotation: -2, transformOrigin: '50% 100%', duration: 0.07, yoyo: true, repeat: 5 }, c.t0 + c.at(20, 'engine'));
-  const sw = R.steering(c.fg, 940, 620, 0.9);
+  const sw = R.steering(c.fg, 900, 470, 0.9);   // above the roof, clear of the car
   pop(c, sw.g, c.at(20, 'steering'), 0.9);
   c.textIn(whl, c.at(20, 'steering'), 'pop');
   // "A big engine with no steering wheel": the wheel flies off, the engine revs
@@ -460,7 +461,7 @@ PA.scene(lines(20), { transition: 'slide' }, (c) => {
   c.tl.to(car.g, { rotation: -3, transformOrigin: '50% 100%', duration: 0.06, yoyo: true, repeat: 9 }, c.t0 + tA);
   c.burst(c.fg, 560, 880, tA, { kind: 'smoke', n: 10, spread: [150, 210] });
   c.burst(c.fg, 560, 880, tA + 0.4, { kind: 'smoke', n: 10, spread: [150, 210] });
-  c.tl.to(sw.g, { x: '-=700', y: '-=650', rotation: -720, duration: 0.9, ease: 'power2.in' }, c.t0 + tN);
+  c.tl.to(sw.g, { opacity: 0, duration: 0.5, ease: 'sine.in' }, c.t0 + tN);   // the steering wheel fades away
   // ...and the car rockets off the right side of the screen, swerving
   const tOff = Math.max(tN + 0.5, c.at(20, 'crash') - 0.75);
   c.tl.to(car.g, { x: 2700, rotation: 14, transformOrigin: '50% 100%', duration: 0.75, ease: 'power3.in' }, c.t0 + tOff);
@@ -478,12 +479,12 @@ PA.scene(lines(20), { transition: 'slide' }, (c) => {
   c.ring(c.fg, 1920, 820, tc, { r: 520, width: 22 });
   // a loose tyre bounces and rolls back into the frame
   const tire = R.tire(c.mid, 2150, 420, 1);
-  const tt = tc + 0.3, td = 1.7, ground = 985 - 70;
-  c.tl.fromTo(tire.g, { x: 2150 }, { x: 1150, duration: td + 0.5, ease: 'power2.out', immediateRender: false }, c.t0 + tt);
+  const tt = tc + 0.3, td = 1.5, ground = 985 - 70;
+  c.tl.fromTo(tire.g, { x: 2150 }, { x: 1150, duration: td + 0.3, ease: 'power2.out', immediateRender: false }, c.t0 + tt);
   c.tl.fromTo(tire.g, { y: 420 }, { y: ground, duration: td, ease: 'bounce.out', immediateRender: false }, c.t0 + tt);
-  c.tl.to(tire.spin, { rotation: -900, svgOrigin: '0 0', duration: td + 0.5, ease: 'power2.out' }, c.t0 + tt);
-  [0.3636, 0.7273, 0.9091].forEach((p, i) => c.burst(c.fg, 2150 - 1000 * (1 - Math.pow(1 - p * td / (td + 0.5), 2)), 985, tt + p * td, { kind: 'dust', n: 8 - i * 2 }));
-  c.tl.to(tire.g, { rotation: 8, transformOrigin: '50% 100%', duration: 0.15, yoyo: true, repeat: 3, ease: 'sine.inOut' }, c.t0 + tt + td + 0.5);
+  c.tl.to(tire.spin, { rotation: -900, svgOrigin: '0 0', duration: td + 0.3, ease: 'power2.out' }, c.t0 + tt);
+  [0.3636, 0.7273, 0.9091].forEach((p, i) => c.burst(c.fg, 2150 - 1000 * (1 - Math.pow(1 - p * td / (td + 0.3), 2)), 985, tt + p * td, { kind: 'dust', n: 8 - i * 2 }));
+  c.tl.to(tire.g, { rotation: 8, transformOrigin: '50% 100%', duration: 0.15, yoyo: true, repeat: 1, ease: 'sine.inOut' }, c.t0 + tt + td + 0.3);
   // "You want both!"
   const tw = Math.max(tc + 0.6, c.at(20, 'You want'));
   c.tl.to(crash, { opacity: 0, scale: 0.8, transformOrigin: '50% 50%', duration: 0.3 }, c.t0 + tw);
@@ -550,7 +551,7 @@ PA.scene(lines(23), { transition: 'fade' }, (c) => {
   c.tl.to(man, { lean: 8, duration: 0.2, yoyo: true, repeat: 5, ease: 'sine.inOut' }, c.t0 + tb);
   c.expr(man, 'worried', tb);
   c.expr(man, 'laugh', tb + 1.2);
-  bike.wheels.forEach((w, i) => c.tl.to(w, { rotation: 720, svgOrigin: `${[-170, 170][i]} 0`, duration: 2, ease: 'none' }, c.t0 + tb));
+  bike.wheels.forEach((w, i) => c.tl.to(w, { rotation: 720, svgOrigin: `${[-170, 170][i]} 0`, duration: 2, ease: 'none', data: 'ambient' }, c.t0 + tb));
   c.speedLines(c.bg, c.at(23, 'riding'), 1.2, { dir: -1, y0: 600, y1: 1000 });
 });
 
@@ -597,7 +598,7 @@ PA.scene(lines(26), { transition: 'fade' }, (c) => {
   pop(c, bk.g, 0.1, 0.75);
   c.tl.to(man, { headTilt: 10, duration: 0.6, yoyo: true, repeat: 1, ease: 'sine.inOut' }, c.t0 + 0.4);
   c.expr(man, 'grin', c.at(26, 'every'));
-  c.burst(c.fg, 960, 600, c.at(26, 'read', 0.2), { kind: 'star', n: 8 });
+  c.ring(c.fg, 960, 600, c.at(26, 'read', 0.2), { r: 260 });
 });
 
 // 21 "Three: move your body, because exercise helps your brain too."
@@ -633,7 +634,7 @@ PA.scene(lines(28), { transition: 'fade' }, (c) => {
   const z = R.zzz(c.fg, 760, 620, 1);
   z.zs.forEach((zz, i) => c.tl.fromTo(zz, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, immediateRender: true }, c.t0 + c.at(28, 'A tired') + i * 0.25));
   c.tl.to(man, { bob: -6, duration: 0.8, yoyo: true, repeat: 3, ease: 'sine.inOut' }, c.t0 + c.at(28, 'A tired'));
-  c.burst(c.bg, 400, 260, c.at(28, 'sleep'), { kind: 'star', n: 7 });
+  c.ring(c.bg, 400, 260, c.at(28, 'sleep'), { r: 260 });
 });
 
 // ── 10. GROW YOUR EQ ──────────────────────────────────────────────────────
@@ -667,7 +668,7 @@ PA.scene(lines(30), { transition: 'fade' }, (c) => {
   pose(c, man, POSES.stand, c.at(30, 'make the'), 0.6, 'sine.inOut');
   c.expr(man, 'happy', c.at(30, 'smaller'));
   c.burst(c.fg, 900, 250, c.at(30, 'I feel'), { kind: 'smoke', n: 10, colors: ['#8E3B22', '#C4623F'] });
-  c.burst(c.fg, 900, 250, c.at(30, 'smaller'), { kind: 'star', n: 6 });
+  c.ring(c.fg, 900, 250, c.at(30, 'smaller'), { r: 260 });
 });
 
 // 25 "Two: pause before you react, even if it's one deep breath."
@@ -722,7 +723,7 @@ PA.scene(lines(33), { transition: 'fade' }, (c) => {
   pose(c, fr, { ...POSES.explain, lSh: -45, lEl: -70, rSh: -20 }, c.at(33, 'feedback'));
   pose(c, you, POSES.cheer, c.at(33, 'use it'));
   c.expr(you, 'grin', c.at(33, 'use it'));
-  c.burst(c.fg, 1380, 330, c.at(33, 'feedback'), { kind: 'star', n: 7 });
+  c.ring(c.fg, 1380, 330, c.at(33, 'feedback'), { r: 260 });
 });
 
 
@@ -747,7 +748,7 @@ PA.scene(lines(34), { transition: 'slide' }, (c) => {
   c.tl.to(you, { opacity: 1, duration: 0.2 }, c.t0 + tm + 1.15);
   c.flash(tm + 1.15, '#FBEBD9', 0.7, 0.4);
   c.ring(c.fg, 960, 700, tm + 1.15, { r: 600, width: 24 });
-  c.burst(c.fg, 960, 700, tm + 1.15, { kind: 'star', n: 14, power: 2 });
+  c.ring(c.fg, 960, 700, tm + 1.15, { r: 260 });
   c.textIn(be, tm + 1.15, 'slam');
   const b = R.bulb(c.fg, 800, 330, 0.8), h = R.heart(c.fg, 1120, 340, 0.6);
   pop(c, b.g, c.at(34, 'brain'), 0.8);

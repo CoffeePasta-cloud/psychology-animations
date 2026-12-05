@@ -17,13 +17,13 @@ Pipeline: **script.txt → `tts.py` (Chatterbox) → `scenes.js` (GSAP + inline 
   - `grin` and `laugh` are an open D-shaped smile.
   - Pair each expression change with a pose change.
 - Characters are big: `scale ≈ 1.3–1.5` (~65% of frame height) for the main one; 0.8–1.0 for secondary ones (a variant color like `#4A576B` is fine).
-- **Animations finish before every scene change:** no extra hold, but the fade or slide never starts while anything in the scene is still animating. The engine records when each scene's last tween ends, and `respace.mjs` widens the narration gap only as much as needed (minimum: fade 0.45 s, slide 0.7 s). Looping background motion (idle breathing, spinning wheels) is marked `data: 'ambient'` and may run through the transition; don't tie other tweens to `c.dur`.
+- **Animations finish before every scene change, and the wait after the narration is at most 0.5 s.** The fade or slide never starts while anything in the scene is still animating, and `respace.mjs` warns about any scene that keeps animating more than 0.5 s after its narration: start that animation earlier, shorten it, or mark looping/decorative motion `data: 'ambient'`. Particle bursts block a scene change only for their first 0.4 s. The engine records when each scene's last tween ends, and `respace.mjs` widens the narration gap only as much as needed (minimum: fade 0.45 s, slide 0.7 s). Looping background motion (idle breathing, spinning wheels) is marked `data: 'ambient'` and may run through the transition; don't tie other tweens to `c.dur`.
 - **Pacing:** there's no maximum scene length, but **something must change every 2–4 s**: a pose, an expression, text appearing, a prop, or a cut. Never leave a still frame longer than 4 s. `c.idle(man)` adds constant breathing motion.
 - **Transitions:**
   - **Camera slide** (default): the next scene is placed **far away** (`distance` 2.6 screens) in a *random* direction (8 directions, seeded). It uses `power3.inOut` easing over **1.0 s** (fast): it starts very slow, speeds up, then slows down to a very slow stop. **Heavy directional motion blur** (up to 140 px) follows the camera speed.
   - **Fade** (`{transition:'fade'}`): a 0.5 s crossfade, used **instead of hard cuts**. Use it when it's punchier than a slide, e.g. a punchline, a contrast, a sudden thought, or after two slides in a row. (`'cut'` still exists but don't use it.)
   - Parts joined into one video also crossfade (ffmpeg `xfade` + `acrossfade`, 0.5 s).
-- **Lively, fun, lots happening.** Every scene gets a slow push-in and drifting dust motes automatically; text slams add a shockwave ring, stars and a small shake; text pops and `c.popIn` add sparkles; walks kick up footstep dust. On top of that, give every scene at least one hand-placed effect on a key word: confetti for wins, hearts for kindness, sparks for ideas, smoke for anger or worry, debris plus a flash and a big shake for crashes, speed lines for speed, a hop for excitement, a punch-in zoom for punchlines. Make physical gags physical: things fly off screen, crash off-screen with a shake, and bounce back in.
+- **Lively, fun, lots happening.** Every scene gets a slow push-in and drifting dust motes automatically; text slams add a halo ring (a circle outline that grows) and a small shake; text pops and `c.popIn` add a halo ring (never stars on every pop-in); walks kick up footstep dust. On top of that, give every scene at least one hand-placed effect on a key word: confetti for wins, hearts for kindness, sparks for ideas, smoke for anger or worry, debris plus a flash and a big shake for crashes, speed lines for speed, a hop for excitement, a punch-in zoom for punchlines. Make physical gags physical: things fly off screen, crash off-screen with a shake, and bounce back in.
 - **Comparing two characters:** use `c.split()`. Show both side by side with a divider first, then `take('L'|'R')` sweeps the side being talked about over the whole screen. Come back to the split whenever the story switches between them, and `merge()` (the divider shatters) when they come together.
 - **No subtitles at the bottom. Ever.**
 - **Huge text, be creative.** Vary it every scene with `c.bigText(layer, str, opts)`, then animate it in with `c.textIn(node, at, 'pop'|'slam'|'rise'|'fade')`:
@@ -33,19 +33,20 @@ Pipeline: **script.txt → `tts.py` (Chatterbox) → `scenes.js` (GSAP + inline 
   - `mode:'free'`: any x, y, rotation and size (tilted words, stacked words, in front on `c.fg`).
   - Colors (`PA.TEXT_COLORS`): `ghost #C4623F`, `cream #FBEBD9`, `navy #3E4A5C`, `deep #8E3B22`, `sand #F2B48F`, `white`. Add `stroke:'cream'` for outlined text. Use 1–3 words in ALL CAPS (Anton font). Pick words that carry the *emotion* of the line; don't transcribe it.
 
-## Voice (Qwen3-TTS, cheerful clear narrator) — default
+## Voice (Qwen3-TTS, older warm narrator) — default
 `scripts/tts_qwen.py <projectDir>` reads `script.txt` (one narration line per row) and writes `voice.wav` and `timings.json` (start and end of each line).
-- Model `Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice`, speaker **`aiden`** (sunny, clear American male; `ryan` is punchier). A fixed speaker keeps the same voice on every line; `--instruct` sets the delivery (default: cheerful, energetic, happy-go-lucky, clear and a little slow). Natural pace is about 160 words per minute, so no tempo change is needed.
-- Clips are cached in `<projectDir>/.tts/`; only new or edited lines are regenerated. `--only 3,7` forces those lines (1-based).
-- Post chain (ffmpeg): trims leading/trailing silence, mud cut, presence, de-ess, gentle compression, loudnorm −16 LUFS.
-- CPU speed is about 7× real time (~25 min for a 4-minute video); a GPU is used automatically if present.
+- **Voice:** a warm, friendly man in his late fifties, deep and mellow (median pitch ≈ 115 Hz), a cheerful, wise storyteller who speaks clearly and slowly (≈ 165 wpm). VoiceDesign (`--design "..."`) creates `.tts/ref.wav` once; the Base model then clones it for every line, so the voice never changes between lines. Reuse one `ref.wav` across videos (`--ref path --ref-text "..."`) to keep the channel's voice.
+- **Clarity check:** faster-whisper transcribes every clip; a clip is regenerated (new seed, up to 4 tries) if a word is wrong, unclear, or a short word is dragged out (> 0.45 s). Listen to any line still reported as flagged.
+- **Avoid colons and "The answer is:"-style setups** in narration: they make the model pause and drawl ("is… a bit offf… BOTH!"). Write "Well, it's a bit of both!" instead.
+- Clips are cached in `<projectDir>/.tts/`; only new or edited lines are regenerated (`--only 3,7` forces lines, 1-based).
+- Post chain (ffmpeg): trims leading/trailing silence, mud cut, presence, de-ess, gentle compression, loudnorm −16 LUFS. CPU: ≈ 7–10× real time; a GPU is used automatically.
 - **Simple English, for non-native speakers:** short sentences (one idea each, about 15 words max), common everyday words, no idioms or slang ("dry up", "not my thing", "crack a problem"), no rare words (say "personality", not "temperament"). Explain any technical term right after you say it. Repeat the subject instead of using unclear pronouns.
 - Fallback engine: `scripts/tts.py` (Chatterbox; exaggeration 0.5, cfg 0.3, temperature 0.7, tempo 0.82 ≈ 170 wpm).
 
 ## Setup (once)
 ```bash
 npm i gsap @fontsource/anton @fontsource/archivo-black   # in the repo root; playwright is preinstalled (else npm i playwright)
-python3 -m venv .venv && .venv/bin/pip install torch==2.6.0 torchaudio==2.6.0 qwen-tts   # Qwen3-TTS (default voice)
+python3 -m venv .venv && .venv/bin/pip install torch==2.6.0 torchaudio==2.6.0 qwen-tts faster-whisper   # Qwen3-TTS voice + clarity check
 # optional fallback: python3 -m venv .cb && .cb/bin/pip install chatterbox-tts "setuptools<81" soundfile
 ```
 
@@ -82,7 +83,7 @@ Narration timing (from `timings.json`, injected as `window.TIMINGS`):
 Rig state (all tweenable with GSAP) is `x, y` (feet), `scale, rot (whole body, e.g. -90 to lie down), lean, headTilt, facing (-1..1, shifts the mouth), lSh, lEl, rSh, rEl, lHip, lKnee, rHip, rKnee, bob, smile (-1..1), open (0..1), mouthW, opacity`. Angles are in degrees, with 0 hanging straight down.
 
 - **Effects** (scene-local times; all deterministic):
-  - `c.burst(layer, x, y, at, { kind, n, power, spread: [deg, deg], speed, colors, grav, life })` — kinds: `confetti, spark, dust, star, heart, smoke, debris`. Angles: 0° = right, 90° = down, 270° = up.
+  - `c.burst(layer, x, y, at, { kind, n, power, spread: [deg, deg], speed, colors, grav, life })` — kinds: `confetti, spark, dust, star, heart, smoke, debris` (no `star` bursts on things appearing; use `c.ring` halos). Angles: 0° = right, 90° = down, 270° = up.
   - `c.shake(at, amp=30, dur=0.5)`, `c.flash(at, color, peak, dur)`, `c.ring(layer, x, y, at, { r, color, width, dur })`, `c.speedLines(layer, at, dur, { dir, n, y0, y1 })`, `c.punch(at, amount, x, y)` (quick zoom), `c.hop(man, at, height)` (jump + landing dust), `c.popIn(g, at, scale)` (prop pop with sparkles).
   - `c.textIn(node, at, kind, false)` skips the automatic flair. Mark looping background tweens `data: 'ambient'` so scene changes don't wait for them.
   - `c.split(o)` → `{ L, R, div, take(side, at), merge(at) }`; `L`/`R` have `bg, mid, fg` layers. Author panel content full-frame (centre x 960). Reference: the intro, Sam, difference and outro scenes in `videos/iq-vs-eq/scenes.js`.

@@ -249,7 +249,7 @@ PA.scene(lines(8), { transition: 'fade' }, (c) => {
   c.burst(c.fg, 1320, 450, c.at(8, 'smiling'), { kind: 'heart' });
 });
 
-// 3 "People trust Sam and want to work with Sam. So guess who gets the team-lead job?"
+// 3 "People trust Sam and like working with Sam. So who gets the team leader job? Sam does!"
 PA.scene(lines(9), { transition: 'slide' }, (c) => {
   BD['meeting'](c.bg);
   const big = c.bigText(c.bg, 'SAM!', { mode: 'behind', color: 'cream', size: 520, y: 430 });
@@ -260,15 +260,15 @@ PA.scene(lines(9), { transition: 'slide' }, (c) => {
   c.textIn(trust, 0.2, 'rise');
   [[420, 0.2], [1500, 0.35], [220, 0.5], [1700, 0.65]].forEach(([x, d], i) => c.walk(team[i], x, d, 1.3));
   const sign = R.bubble(c.fg, 960, 150, 'TEAM LEAD', { w: 420, h: 120, size: 64, fill: R.COLORS.CREAM });
-  pop(c, sign.g, c.at(9, 'team leader'));
-  c.textIn(big, c.at(9, 'team leader'), 'slam');
-  pose(c, sam, POSES.cheer, c.at(9, 'team leader'));
-  c.expr(sam, 'laugh', c.at(9, 'team leader'));
-  team.forEach((m, i) => { pose(c, m, POSES.cheer, c.at(9, 'team leader', 0.1 + i * 0.08)); c.expr(m, 'grin', c.at(9, 'team leader', 0.1 + i * 0.08)); });
-  c.punch(c.at(9, 'team leader'), 0.08, 960, 500);
-  c.burst(c.fg, 300, 1080, c.at(9, 'team leader', 0.2), { kind: 'confetti', n: 50, spread: [280, 320], speed: [900, 1500] });
-  c.burst(c.fg, 1620, 1080, c.at(9, 'team leader', 0.2), { kind: 'confetti', n: 50, spread: [220, 260], speed: [900, 1500] });
-  c.hop(sam, c.at(9, 'team leader', 0.25), 110);
+  pop(c, sign.g, c.at(9, 'Sam does'));
+  c.textIn(big, c.at(9, 'Sam does'), 'slam');
+  pose(c, sam, POSES.cheer, c.at(9, 'Sam does'));
+  c.expr(sam, 'laugh', c.at(9, 'Sam does'));
+  team.forEach((m, i) => { pose(c, m, POSES.cheer, c.at(9, 'Sam does', 0.1 + i * 0.08)); c.expr(m, 'grin', c.at(9, 'Sam does', 0.1 + i * 0.08)); });
+  c.punch(c.at(9, 'Sam does'), 0.08, 960, 500);
+  c.burst(c.fg, 300, 1080, c.at(9, 'Sam does', 0.2), { kind: 'confetti', n: 50, spread: [280, 320], speed: [900, 1500] });
+  c.burst(c.fg, 1620, 1080, c.at(9, 'Sam does', 0.2), { kind: 'confetti', n: 50, spread: [220, 260], speed: [900, 1500] });
+  c.hop(sam, c.at(9, 'Sam does', 0.1), 110);
 });
 
 

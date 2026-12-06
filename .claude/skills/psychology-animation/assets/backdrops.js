@@ -35,22 +35,22 @@
 
   // ---- shared pieces ----
   function room(g, o = {}) {
-    R(g, -300, -300, W + 600, FLOOR + 300, o.wall || B.wall);
+    R(g, -300, -300, W + 600, FLOOR + 300, o.wall || B.wall, { 'data-surface': 1 });
     // soft vertical wall panels
-    for (let x = -240; x < W + 300; x += 320) R(g, x, -300, 6, 1060 + 300, B.wall2, { opacity: 0.6 });
-    R(g, -300, 760, W + 600, FLOOR - 760, o.wains || B.wains);
+    for (let x = -240; x < W + 300; x += 320) R(g, x, -300, 6, 1060 + 300, B.wall2, { opacity: 0.6, 'data-surface': 1 });
+    R(g, -300, 760, W + 600, FLOOR - 760, o.wains || B.wains, { 'data-surface': 1 });
     R(g, -300, 752, W + 600, 14, B.trim);
     for (let x = -260; x < W + 300; x += 120) R(g, x, 790, 90, 110, B.wall2, { rx: 6, opacity: 0.55 });
     R(g, -300, FLOOR - 16, W + 600, 18, B.base);
     // floor with planks
-    R(g, -300, FLOOR, W + 600, H - FLOOR + 300, o.floor || B.floor);
+    R(g, -300, FLOOR, W + 600, H - FLOOR + 300, o.floor || B.floor, { 'data-surface': 1 });
     const rows = [FLOOR, 962, 1002, 1052, 1112, 1190];
     rows.forEach((y, i) => {
       if (i) L(g, -300, y, W + 300, y, B.floor2, 4);
       const step = 260 + i * 70;
       for (let x = -300 + (i % 2) * step / 2; x < W + 300; x += step) L(g, x, y, x, rows[i + 1] || y + 120, B.floor2, 4);
     });
-    R(g, -300, FLOOR, W + 600, 6, B.floorHi);
+    R(g, -300, FLOOR, W + 600, 6, B.floorHi, { 'data-surface': 1 });
   }
 
   function windowView(g, x, y, w, h, view = 'city', seed = 3, moon = true) {
@@ -343,7 +343,7 @@
     },
     street(g, o) {
       const gy = o.ground ?? FLOOR;
-      R(g, -300, -300, W + 600, gy + 300, '#F2B48F');
+      R(g, -300, -300, W + 600, gy + 300, '#F2B48F', { 'data-surface': 1 });
       C(g, 1600, 220, 90, '#FFE7C2'); E(g, 400, 200, 120, 34, B.paper, { opacity: 0.9 }); E(g, 470, 176, 70, 30, B.paper, { opacity: 0.9 }); E(g, 1200, 150, 100, 26, B.paper, { opacity: 0.8 });
       const r = rng(o.seed || 12);
       // far skyline then near buildings
@@ -365,7 +365,7 @@
       R(g, -300, gy, W + 600, 10, '#9AA0B2');
     },
     park(g, o) {
-      R(g, -300, -300, W + 600, FLOOR + 300, '#F9D2B4');
+      R(g, -300, -300, W + 600, FLOOR + 300, '#F9D2B4', { 'data-surface': 1 });
       C(g, 1520, 230, 110, '#FFE7C2', { opacity: 0.9 });
       E(g, 360, 200, 130, 36, B.paper, { opacity: 0.9 }); E(g, 440, 172, 80, 34, B.paper, { opacity: 0.9 }); E(g, 1000, 140, 110, 28, B.paper, { opacity: 0.8 });
       Pt(g, `M-300 ${FLOOR - 120} Q300 ${FLOOR - 380} 900 ${FLOOR - 160} T2220 ${FLOOR - 200} V${FLOOR + 50} H-300Z`, '#A9C48E');
@@ -375,7 +375,7 @@
       // bench
       R(g, 560, 800, 360, 22, B.wood, { rx: 6 }); R(g, 560, 740, 360, 20, B.wood, { rx: 6 }); R(g, 580, 822, 18, 108, B.navy); R(g, 882, 822, 18, 108, B.navy);
       // grass floor with path
-      R(g, -300, FLOOR, W + 600, H - FLOOR + 300, '#7FA86E');
+      R(g, -300, FLOOR, W + 600, H - FLOOR + 300, '#7FA86E', { 'data-surface': 1 });
       Pt(g, `M700 ${FLOOR} Q960 ${FLOOR + 40} 1220 ${FLOOR} L1500 1380 L420 1380Z`, '#E3C9A8');
       const r = rng(o.seed || 21);
       for (let k = 0; k < 40; k++) { const x = -200 + r() * (W + 400), y = FLOOR + 20 + r() * 140; if (x > 600 && x < 1350) continue; L(g, x, y, x + 6, y - 18, '#6F9A6B', 5); }
@@ -383,13 +383,29 @@
     },
   };
 
+  // Default look ('faded'): the plain background color shows through; the set's walls, floors and skies
+  // are dropped and everything else is turned grayscale and drawn at 30% opacity (70% transparent),
+  // so the set reads as a quiet sketch behind the colorful characters and text.
+  // BACKDROPS.STYLE = 'full' (or { style: 'full' } per call) draws the full-color set instead.
+  const gray = (c) => {
+    if (!c || c[0] !== '#' || c.length !== 7) return c;
+    const n = parseInt(c.slice(1), 16), y = Math.round(0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255));
+    const h = y.toString(16).padStart(2, '0');
+    return '#' + h + h + h;
+  };
   function make(name) {
     return (layer, o = {}) => {
       const g = el('g', {}, null);
       SETS[name](g, o);
       if (o.flip) g.setAttribute('transform', `translate(${W} 0) scale(-1 1)`);
-      // keep the set a step behind the action: a light warm haze evens it out
-      el('rect', { x: -300, y: -300, width: W + 600, height: H + 600, fill: '#D97757', opacity: o.haze ?? 0.12 }, g);
+      if ((o.style || window.BACKDROPS.STYLE) === 'full') {
+        // keep the set a step behind the action: a light warm haze evens it out
+        el('rect', { x: -300, y: -300, width: W + 600, height: H + 600, fill: '#D97757', opacity: o.haze ?? 0.12 }, g);
+      } else {
+        g.querySelectorAll('[data-surface]').forEach((n) => n.remove());
+        g.querySelectorAll('*').forEach((n) => ['fill', 'stroke'].forEach((a) => { const v = n.getAttribute(a); if (v) n.setAttribute(a, gray(v)); }));
+        g.setAttribute('opacity', o.opacity ?? 0.3);
+      }
       if (o.dim) el('rect', { x: -300, y: -300, width: W + 600, height: H + 600, fill: '#000', opacity: o.dim }, g);
       layer.insertBefore(g, layer.firstChild);
       return g;
@@ -397,4 +413,5 @@
   }
   window.BACKDROPS = Object.fromEntries(Object.keys(SETS).map((k) => [k, make(k)]));
   window.BACKDROPS.FLOOR = FLOOR;
+  window.BACKDROPS.STYLE = 'faded';
 })();

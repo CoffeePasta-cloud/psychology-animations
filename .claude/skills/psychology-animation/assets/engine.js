@@ -315,8 +315,7 @@
       // over a detailed set: 'ghost' becomes a sand word, every word gets an outline drawn under its fill
       const col = o.color || 'ghost';
       if (col === 'ghost') t.setAttribute('fill', TEXT_COLORS.sand);
-      const dark = col === 'navy' || col === 'deep';
-      t.setAttribute('stroke', dark ? TEXT_COLORS.cream : STYLE.outline);
+      t.setAttribute('stroke', STYLE.outline);
       t.setAttribute('stroke-width', Math.max(8, size * (col === 'ghost' ? 0.035 : 0.06)));
       t.setAttribute('stroke-linejoin', 'round'); t.setAttribute('paint-order', 'stroke');
     }

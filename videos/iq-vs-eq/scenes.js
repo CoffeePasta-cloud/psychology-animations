@@ -573,7 +573,7 @@ PA.scene(lines(23), { transition: 'fade' }, (c) => {
   c.tl.to([bike.g], { rotation: 6, svgOrigin: `${bikeX} ${bikeY}`, duration: 0.2, yoyo: true, repeat: 5, ease: 'sine.inOut' }, c.t0 + tb);
   c.tl.to(man, { lean: 8, duration: 0.2, yoyo: true, repeat: 5, ease: 'sine.inOut' }, c.t0 + tb);
   c.expr(man, 'worried', tb);
-  c.expr(man, 'laugh', tb + 1.2);
+  c.expr(man, 'laugh', tb + 1.0);
   bike.wheels.forEach((w, i) => c.tl.to(w, { rotation: 720, svgOrigin: `${[-170, 170][i]} 0`, duration: 2, ease: 'none', data: 'ambient' }, c.t0 + tb));
   c.speedLines(c.bg, c.at(23, 'riding'), 1.2, { dir: -1, y0: 600, y1: 1000 });
 });

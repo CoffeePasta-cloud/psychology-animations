@@ -8,7 +8,8 @@
   const STYLE = {
     bg: '#D97757',          // Claude orange
     ink: '#3E4A5C',         // dark navy-gray: outlines, mouths on light bodies, props
-    outline: '#2E3542',     // dark outline around every (light-colored) stickman
+    outline: '#D97757',     // outline around every stickman and big word: the background orange (a cut-out look)
+    mouthDark: '#2E3542',   // mouth on light bodies
     outlineW: 12,           // outline thickness (added to the limb thickness)
     mouth: '#FFFFFF',       // mouth on a dark body; light bodies get a dark mouth automatically
     arm: 40,                // arm thickness
@@ -89,7 +90,7 @@
       bob: 0, opacity: 1, ...EXPR.neutral,
     }, opts.expr ? EXPR[opts.expr] : {}, opts);
     const color = opts.color || CAST[castN++ % CAST.length];
-    const mouthC = opts.mouth || (isLight(color) ? STYLE.outline : STYLE.mouth);
+    const mouthC = opts.mouth || (isLight(color) ? STYLE.mouthDark : STYLE.mouth);
     const id = 'man' + uid++;
     const g = el('g', {}, parent);
 

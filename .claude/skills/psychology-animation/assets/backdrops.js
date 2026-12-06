@@ -384,14 +384,28 @@
   };
 
   // Default look ('faded'): the plain background color shows through; the set's walls, floors and skies
-  // are dropped and everything else is turned grayscale and drawn at 30% opacity (70% transparent),
+  // are dropped and everything else is recolored in the background's own hue (only the brightness changes) and drawn at 30% opacity (70% transparent),
   // so the set reads as a quiet sketch behind the colorful characters and text.
   // BACKDROPS.STYLE = 'full' (or { style: 'full' } per call) draws the full-color set instead.
-  const gray = (c) => {
+  // tone-on-tone: every color becomes the background color (hue + saturation) at the brightness of the original
+  const hsl = (hex) => {
+    const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g2 = ((n >> 8) & 255) / 255, b2 = (n & 255) / 255;
+    const mx = Math.max(r, g2, b2), mn = Math.min(r, g2, b2), l = (mx + mn) / 2, d = mx - mn;
+    if (!d) return [0, 0, l];
+    const sat = d / (1 - Math.abs(2 * l - 1));
+    const h = mx === r ? ((g2 - b2) / d + 6) % 6 : mx === g2 ? (b2 - r) / d + 2 : (r - g2) / d + 4;
+    return [h * 60, sat, l];
+  };
+  const toHex = (h, sat, l) => {
+    const c = (1 - Math.abs(2 * l - 1)) * sat, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+    const [r, g2, b2] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return '#' + [r, g2, b2].map((v) => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('');
+  };
+  const tone = (c) => {
     if (!c || c[0] !== '#' || c.length !== 7) return c;
-    const n = parseInt(c.slice(1), 16), y = Math.round(0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255));
-    const h = y.toString(16).padStart(2, '0');
-    return '#' + h + h + h;
+    const [h, sat] = hsl(PA.STYLE.bg), n = parseInt(c.slice(1), 16);
+    const y = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+    return toHex(h, sat, 0.12 + y * 0.82);   // dark props -> deep orange-brown, light props -> pale peach
   };
   function make(name) {
     return (layer, o = {}) => {
@@ -403,7 +417,7 @@
         el('rect', { x: -300, y: -300, width: W + 600, height: H + 600, fill: '#D97757', opacity: o.haze ?? 0.12 }, g);
       } else {
         g.querySelectorAll('[data-surface]').forEach((n) => n.remove());
-        g.querySelectorAll('*').forEach((n) => ['fill', 'stroke'].forEach((a) => { const v = n.getAttribute(a); if (v) n.setAttribute(a, gray(v)); }));
+        g.querySelectorAll('*').forEach((n) => ['fill', 'stroke'].forEach((a) => { const v = n.getAttribute(a); if (v) n.setAttribute(a, tone(v)); }));
         g.setAttribute('opacity', o.opacity ?? 0.3);
       }
       if (o.dim) el('rect', { x: -300, y: -300, width: W + 600, height: H + 600, fill: '#000', opacity: o.dim }, g);

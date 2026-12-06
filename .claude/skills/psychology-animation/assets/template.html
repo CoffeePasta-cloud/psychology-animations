@@ -4,10 +4,11 @@
   @font-face { font-family: Anton; src: url("{{FONT_ANTON}}") format("woff2"); }
   @font-face { font-family: "Archivo Black"; src: url("{{FONT_ARCHIVO}}") format("woff2"); }
   html, body { margin: 0; padding: 0; background: #D97757; overflow: hidden; }
-  #stage { display: block; width: 1920px; height: 1080px; }
+  #stage { display: block; width: {{W}}px; height: {{H}}px; }
 </style>
 <script src="{{GSAP}}"></script>
 </head><body>
+<script>window.PA_FORMAT = { W: {{W}}, H: {{H}} };</script>
 <script>window.TIMINGS = {{TIMINGS}};</script>
 <script src="{{ENGINE}}"></script>
 <script src="{{PROPS}}"></script>

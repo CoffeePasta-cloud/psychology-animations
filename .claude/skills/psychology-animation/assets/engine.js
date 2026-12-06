@@ -3,7 +3,8 @@
  * Everything is driven by ONE paused GSAP timeline, so the renderer can seek frame-exactly.
  */
 (function () {
-  const W = 1920, H = 1080;
+  // 16:9 by default; a project's format.json (via render.mjs) can make it 9:16 (1080x1920)
+  const W = (window.PA_FORMAT && window.PA_FORMAT.W) || 1920, H = (window.PA_FORMAT && window.PA_FORMAT.H) || 1080;
   const NS = 'http://www.w3.org/2000/svg';
   const STYLE = {
     bg: '#D97757',          // Claude orange

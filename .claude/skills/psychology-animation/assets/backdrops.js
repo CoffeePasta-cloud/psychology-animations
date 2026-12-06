@@ -8,8 +8,10 @@
  * Sets: office, meeting, breakroom, lobby, classroom, library, living, bedroom, street, park.
  */
 (function () {
-  const { el, W, H } = PA;
-  const FLOOR = 930;
+  const { el } = PA;
+  const W = 1920, H = 1080, FLOOR = 930;   // sets are always drawn in 16:9 coordinates
+  // vertical video (9:16): the middle of the set is scaled up and centred, floor line at y 1260 (feet at y 1340), so characters sit at the centre of the frame
+  const VERT = PA.H > PA.W, VK = 1.2, VFLOOR = 1260;
   let clipN = 0;
   const B = {
     wall: '#D97757', wall2: '#CF6E4F', wains: '#BE6143', trim: '#F2B48F', base: '#8E3B22',
@@ -421,11 +423,13 @@
         g.setAttribute('opacity', o.opacity ?? 0.3);
       }
       if (o.dim) el('rect', { x: -300, y: -300, width: W + 600, height: H + 600, fill: '#000', opacity: o.dim }, g);
-      layer.insertBefore(g, layer.firstChild);
+      let top = g;
+      if (VERT) { top = el('g', { transform: `translate(${PA.W / 2 - (W / 2) * VK} ${VFLOOR - FLOOR * VK}) scale(${VK})` }, null); top.appendChild(g); }
+      layer.insertBefore(top, layer.firstChild);
       return g;
     };
   }
   window.BACKDROPS = Object.fromEntries(Object.keys(SETS).map((k) => [k, make(k)]));
-  window.BACKDROPS.FLOOR = FLOOR;
+  window.BACKDROPS.FLOOR = VERT ? VFLOOR : FLOOR;
   window.BACKDROPS.STYLE = 'faded';
 })();

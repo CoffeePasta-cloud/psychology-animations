@@ -23,8 +23,10 @@ const tim = fs.existsSync(path.join(proj, 'timings.json')) ? JSON.parse(fs.readF
 const times = timesArg ? timesArg.split(',').map(Number) : tim.map((l) => Math.max(0, l.end - 0.5));
 if (!times.length) times.push(0.5);
 
+const fmtPath = path.join(proj, 'format.json');
+const { width: VW = 1920, height: VH = 1080 } = fs.existsSync(fmtPath) ? JSON.parse(fs.readFileSync(fmtPath, 'utf8')) : {};
 const b = await chromium.launch();
-const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+const p = await b.newPage({ viewport: { width: VW, height: VH } });
 p.on('pageerror', (e) => console.error('PAGE ERROR', e.message));
 await p.goto(pathToFileURL(path.join(proj, 'index.html')).href);
 await p.waitForFunction('window.READY === true');
@@ -35,5 +37,5 @@ for (let i = 0; i < times.length; i++) {
 }
 await b.close();
 const cols = Math.min(5, times.length), rows = Math.ceil(times.length / cols);
-execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-pattern_type', 'glob', '-i', path.join(dir, 'f_*.png'), '-vf', `scale=480:-1,tile=${cols}x${rows}`, '-frames:v', '1', out]);
+execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-pattern_type', 'glob', '-i', path.join(dir, 'f_*.png'), '-vf', `scale=${VW > VH ? 480 : 270}:-1,tile=${cols}x${rows}`, '-frames:v', '1', out]);
 console.log(`wrote ${out} (${times.length} frames)`);

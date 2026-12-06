@@ -97,6 +97,8 @@
     const cap = { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' };
     const ow = opts.outline === false ? 0 : STYLE.outlineW;
     const mk = (w, c) => el('path', Object.assign({}, cap, { stroke: c, 'stroke-width': w }), g);
+    // tie outline sits behind the whole body, so it only shows where the tie swings past the body
+    const tieBack = el('g', {}, g);
     // outline first (one merged silhouette), then the colored body on top
     const outl = ow ? [mk(STYLE.leg + ow, STYLE.outline), mk(STYLE.leg + ow, STYLE.outline), mk(STYLE.arm + ow, STYLE.outline), mk(STYLE.arm + ow, STYLE.outline), mk(STYLE.torso + ow, STYLE.outline)] : [];
     // z-order: limbs behind, torso in front, then tie, then head + mouth
@@ -155,7 +157,7 @@
     render();
     s.render = render;
     s.node = g;
-    if (opts.tie) necktie(s, tieG, opts.tie);
+    if (opts.tie) necktie(s, tieG, opts.tie, tieBack);
     return s;
   }
 
@@ -164,12 +166,14 @@
   // don't move it; walking, hops, leaning, punch zooms and falls do), stepped by seek() frame by
   // frame. Seeking out of order (previews) re-runs the last 0.8 s first, so a frame looks the same.
   const ties = [];
-  function necktie(man, tg, col) {
+  function necktie(man, tg, col, back) {
     const color = col === true ? '#D9534F' : col;
     const N = 7, SEG = 17;                                   // 6 segments, ~100 px long
     const W8 = [9, 12, 14, 16, 18, 19, 0];                   // half width along the blade, pointed tip
-    const knot = el('path', { fill: color, stroke: STYLE.outline, 'stroke-width': 5, 'stroke-linejoin': 'round' }, tg);
-    const blade = el('path', { fill: color, stroke: STYLE.outline, 'stroke-width': 5, 'stroke-linejoin': 'round' }, tg);
+    const ow = { fill: STYLE.outline, stroke: STYLE.outline, 'stroke-width': STYLE.outlineW, 'stroke-linejoin': 'round' };
+    const knotB = el('path', ow, back), bladeB = el('path', ow, back);   // outline copies, behind the body
+    const knot = el('path', { fill: color }, tg);                      // the tie itself has no stroke
+    const blade = el('path', { fill: color }, tg);
     const stripe = el('path', { fill: 'none', stroke: '#FFFFFF', 'stroke-opacity': 0.35, 'stroke-width': 4, 'stroke-linecap': 'round' }, tg);
     let root = null, pts = null, prev = null, last = null;
     const rad = (d) => (d * Math.PI) / 180;
@@ -229,6 +233,7 @@
         // knot: small trapezoid just under the head
         const kp = (a, b) => `${(kx + nx * a + dx * b).toFixed(1)} ${(ky + ny * a + dy * b).toFixed(1)}`;
         knot.setAttribute('d', `M${kp(-13, -14)} L${kp(13, -14)} L${kp(8, 6)} L${kp(-8, 6)}Z`);
+        knotB.setAttribute('d', knot.getAttribute('d'));
         const side = (sgn) => lp.map((p, i) => {
           const a = lp[Math.max(0, i - 1)], b = lp[Math.min(N - 1, i + 1)];
           let tx = b[0] - a[0], ty = b[1] - a[1]; const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l;
@@ -237,6 +242,7 @@
         });
         const l = side(1), r = side(-1).reverse();
         blade.setAttribute('d', 'M' + l.concat(r.slice(1)).map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') + 'Z');
+        bladeB.setAttribute('d', blade.getAttribute('d'));
         stripe.setAttribute('d', 'M' + lp.slice(1, N - 1).map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L'));
       },
     };

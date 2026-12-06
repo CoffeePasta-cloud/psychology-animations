@@ -33,10 +33,10 @@ PA.scene(PA.lines(0, 1), {}, (c) => {
   BD['office'](c.bg);
   const img = c.bigText(c.fg, 'IMAGINE...', { mode: 'free', color: 'cream', x: CX, y: 300, size: 150, rot: -3 });
   const mon = c.bigText(c.fg, 'MONDAY 9:00', { mode: 'free', color: 'navy', x: CX, y: 450, size: 90, rot: 2 });
-  const alex = c.stickman(c.mid, { ...ALEX, x: -150, y: FEET, scale: 1.1, expr: 'neutral', facing: 1 });
-  const sam = c.stickman(c.mid, { ...SAM, x: 1230, y: FEET, scale: 1.1, expr: 'neutral', facing: -1 });
+  const alex = c.stickman(c.mid, { ...ALEX, x: -150, y: FEET, scale: 1.4, expr: 'neutral', facing: 1 });
+  const sam = c.stickman(c.mid, { ...SAM, x: 1230, y: FEET, scale: 1.4, expr: 'neutral', facing: -1 });
   c.textIn(img, 0.15, 'slam');
-  c.walk(alex, 330, 0.3, 1.5); c.walk(sam, 750, 0.3, 1.5);
+  c.walk(alex, 300, 0.3, 1.5); c.walk(sam, 780, 0.3, 1.5);
   c.idle(alex, 1.9, c.dur - 1.9); c.idle(sam, 1.9, 2);
   c.textIn(mon, c.at(0, 'Monday'), 'pop');
   c.expr(alex, 'happy', c.at(0, 'Monday', 0.1)); c.expr(sam, 'happy', c.at(0, 'Monday', 0.3));
@@ -62,17 +62,17 @@ PA.scene(PA.lines(0, 1), {}, (c) => {
 // 2 "Alex can solve a hard problem in ten minutes. Other people need a whole week."
 PA.scene(PA.lines(2), { transition: 'fade' }, (c) => {
   BD['office'](c.bg);
-  const clock = el('g', { transform: 'translate(330 380)' }, c.mid);
+  const clock = el('g', { transform: 'translate(300 400)' }, c.mid);
   el('circle', { r: 110, fill: CREAM, stroke: NAVY, 'stroke-width': 18 }, clock);
   const minute = el('line', { x1: 0, y1: 0, x2: 0, y2: -80, stroke: NAVY, 'stroke-width': 14, 'stroke-linecap': 'round' }, clock);
   const hour = el('line', { x1: 0, y1: 0, x2: 48, y2: 0, stroke: NAVY, 'stroke-width': 16, 'stroke-linecap': 'round' }, clock);
   c.tl.fromTo(minute, { rotation: 0, svgOrigin: '0 0' }, { rotation: 720, svgOrigin: '0 0', duration: 1.4, ease: 'power2.inOut' }, c.t0 + 0.2);
   c.tl.fromTo(hour, { rotation: 0, svgOrigin: '0 0' }, { rotation: 60, svgOrigin: '0 0', duration: 1.4, ease: 'power2.inOut' }, c.t0 + 0.2);
-  const ten = c.bigText(c.bg, '10 MIN', { mode: 'free', color: 'deep', x: 720, y: 380, size: 130, rot: -4 });
+  const ten = c.bigText(c.bg, '10 MIN', { mode: 'free', color: 'deep', x: 690, y: 400, size: 130, rot: -4 });
   const week = c.bigText(c.bg, '1 WEEK', { mode: 'behind', color: 'ghost', x: CX, y: 620, size: 250 });
-  const alex = c.stickman(c.mid, { ...ALEX, x: 270, y: FEET, scale: 1.1, expr: 'neutral', ...POSES.think });
-  const o1 = c.stickman(c.mid, { x: 620, y: FEET, scale: 0.95, expr: 'neutral', facing: -1 });
-  const o2 = c.stickman(c.mid, { x: 850, y: FEET, scale: 0.95, expr: 'neutral', facing: -1 });
+  const alex = c.stickman(c.mid, { ...ALEX, x: 230, y: FEET, scale: 1.4, expr: 'neutral', ...POSES.think });
+  const o1 = c.stickman(c.mid, { x: 610, y: FEET, scale: 1.15, expr: 'neutral', facing: -1 });
+  const o2 = c.stickman(c.mid, { x: 860, y: FEET, scale: 1.15, expr: 'neutral', facing: -1 });
   c.idle(alex); c.idle(o1, 0, c.dur, 5, 1.4); c.idle(o2, 0, c.dur, 5, 1.8);
   c.textIn(ten, c.at(2, 'ten'), 'pop');
   c.tl.to(alex, { ...POSES.cheer, headTilt: 0, duration: 0.4, ease: 'back.out(2)' }, c.t0 + c.at(2, 'minutes'));
@@ -81,19 +81,19 @@ PA.scene(PA.lines(2), { transition: 'fade' }, (c) => {
   c.textIn(week, c.at(2, 'week'), 'slam');
   c.expr(o1, 'shocked', c.at(2, 'week', 0.1)); c.expr(o2, 'surprised', c.at(2, 'week', 0.2));
   c.tl.to([o1, o2], { ...POSES.shrug, duration: 0.4, ease: 'sine.inOut' }, c.t0 + c.at(2, 'week', 0.1));
-  c.burst(c.mid, 330, 380, 0.3, { kind: 'spark' });
-  c.ring(c.mid, 330, 380, 1.5, { r: 230 });
-  c.burst(c.fg, 735, 700, c.at(2, 'week', 0.2), { kind: 'smoke', n: 8, colors: ['#FBEBD9'] });
+  c.burst(c.mid, 300, 400, 0.3, { kind: 'spark' });
+  c.ring(c.mid, 300, 400, 1.5, { r: 230 });
+  c.burst(c.fg, 735, 620, c.at(2, 'week', 0.2), { kind: 'smoke', n: 8, colors: ['#FBEBD9'] });
 });
 
 // 3 "In a team meeting, a coworker shares an idea. And Alex says, "That's a dumb idea.""
 PA.scene(PA.lines(3), { transition: 'slide' }, (c) => {
   BD['meeting'](c.bg);
   const meet = c.bigText(c.bg, 'TEAM MEETING', { mode: 'free', color: 'cream', x: CX, y: 300, size: 115 });
-  const dumb = c.bigText(c.bg, '"DUMB."', { mode: 'behind', color: 'deep', x: CX, y: 560, size: 300 });
+  const dumb = c.bigText(c.bg, '"DUMB."', { mode: 'behind', color: 'deep', x: CX, y: 560, size: 230 });
   table(c.bg, CX, 1090, 340);
-  const alex = c.stickman(c.mid, { ...ALEX, x: 250, y: FEET, scale: 1.15, expr: 'neutral', facing: 1 });
-  const cw = c.stickman(c.mid, { x: 830, y: FEET, scale: 1.1, expr: 'happy', facing: -1 });
+  const alex = c.stickman(c.mid, { ...ALEX, x: 250, y: FEET, scale: 1.45, expr: 'neutral', facing: 1 });
+  const cw = c.stickman(c.mid, { x: 830, y: FEET, scale: 1.4, expr: 'happy', facing: -1 });
   c.idle(alex); c.idle(cw, 0, c.dur, 6, 1.3);
   c.textIn(meet, 0.2, 'rise');
   const b = bulb(c.fg, 830, 600, 0.9);
@@ -116,8 +116,8 @@ PA.scene(PA.lines(4), { transition: 'fade' }, (c) => {
   BD['breakroom'](c.bg);
   const sil = c.bigText(c.bg, 'SILENCE', { mode: 'free', color: 'sand', x: CX, y: 300, size: 170 });
   const lunch = c.bigText(c.bg, 'NO LUNCH INVITES', { mode: 'free', color: 'ghost', x: CX, y: 500, size: 105, rot: -3 });
-  const alex = c.stickman(c.mid, { ...ALEX, x: 230, y: FEET, scale: 1.15, expr: 'neutral', facing: 1 });
-  const ws = [520, 720, 910].map((x) => c.stickman(c.mid, { x, y: FEET, scale: 0.95, expr: 'unsure', facing: -1 }));
+  const alex = c.stickman(c.mid, { ...ALEX, x: 220, y: FEET, scale: 1.45, expr: 'neutral', facing: 1 });
+  const ws = [540, 730, 920].map((x) => c.stickman(c.mid, { x, y: FEET, scale: 1.15, expr: 'unsure', facing: -1 }));
   c.idle(alex);
   c.textIn(sil, 0.25, 'fade');
   c.expr(alex, 'unsure', c.at(4, 'quiet'));
@@ -140,7 +140,7 @@ PA.scene(PA.lines(5, 5, 1.0), { transition: 'slide' }, (c) => {
   const sign = el('text', { x: dx + 150, y: dy - 46, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'Anton', 'font-size': 44, fill: NAVY, 'letter-spacing': 2 }, door);
   sign.textContent = 'TEAM LEAD';
   c.tl.fromTo(panel, { scaleX: 0.15, transformOrigin: '0% 50%' }, { scaleX: 1, duration: 0.35, ease: 'power3.in', immediateRender: true }, c.t0 + c.at(5, "doesn't"));
-  const alex = c.stickman(c.mid, { ...ALEX, x: 720, y: FEET, scale: 1.2, expr: 'happy', facing: -1 });
+  const alex = c.stickman(c.mid, { ...ALEX, x: 740, y: FEET, scale: 1.5, expr: 'happy', facing: -1 });
   c.idle(alex);
   c.tl.to(alex, { ...POSES.point, lSh: -95, lean: 4, duration: 0.35 }, c.t0 + 0.4);
   c.expr(alex, 'surprised', c.at(5, "doesn't", 0.35));
@@ -159,7 +159,7 @@ PA.scene(PA.lines(6), { transition: 'slide' }, (c) => {
   const name = c.bigText(c.bg, 'SAM', { mode: 'free', color: 'cream', x: CX, y: 300, size: 220 });
   const avg = c.bigText(c.bg, 'AVERAGE', { mode: 'behind', color: 'ghost', x: CX, y: 560, size: 230 });
   const math = c.bigText(c.fg, 'MATH?!', { mode: 'free', color: 'deep', x: 790, y: 820, size: 120, rot: 10 });
-  const sam = c.stickman(c.mid, { ...SAM, x: 330, y: FEET, scale: 1.15, expr: 'happy', facing: 1 });
+  const sam = c.stickman(c.mid, { ...SAM, x: 330, y: FEET, scale: 1.45, expr: 'happy', facing: 1 });
   const tb = R.table(c.bg, 790, 1090, 320);
   const paper = R.paper(c.fg, 820, 1030, '2+2=?', 0.6);
   c.idle(sam);
@@ -179,8 +179,8 @@ PA.scene(PA.lines(6), { transition: 'slide' }, (c) => {
 PA.scene(PA.lines(7), { transition: 'slide' }, (c) => {
   BD['office'](c.bg);
   const top = c.bigText(c.bg, 'SAM NOTICES', { mode: 'free', color: 'cream', x: CX, y: 300, size: 120 });
-  const sam = c.stickman(c.mid, { ...SAM, x: 160, y: FEET, scale: 1.1, expr: 'neutral', facing: 1 });
-  const cw = c.stickman(c.mid, { x: 800, y: FEET, scale: 1.1, expr: 'worried', ...POSES.sad });
+  const sam = c.stickman(c.mid, { ...SAM, x: 160, y: FEET, scale: 1.4, expr: 'neutral', facing: 1 });
+  const cw = c.stickman(c.mid, { x: 800, y: FEET, scale: 1.4, expr: 'worried', ...POSES.sad });
   const scr = R.scribble(c.fg, 820, 640, 1.2);
   c.idle(sam); c.idle(cw, 0, c.dur, 4, 1.2);
   c.textIn(top, 0.2, 'rise');
@@ -204,8 +204,8 @@ PA.scene(PA.lines(8), { transition: 'fade' }, (c) => {
   BD['lobby'](c.bg);
   const calm = c.bigText(c.bg, 'CALM', { mode: 'behind', color: 'ghost', x: CX, y: 560, size: 330 });
   const yell = c.bigText(c.fg, '!!!', { mode: 'free', color: 'deep', x: 790, y: 420, size: 200, rot: 12 });
-  const cust = c.stickman(c.mid, { x: 780, y: FEET, scale: 1.15, expr: 'shocked', facing: -1, lean: -8, ...POSES.shrug });
-  const sam = c.stickman(c.mid, { ...SAM, x: 290, y: FEET, scale: 1.15, expr: 'neutral', facing: 1 });
+  const cust = c.stickman(c.mid, { x: 780, y: FEET, scale: 1.45, expr: 'shocked', facing: -1, lean: -8, ...POSES.shrug });
+  const sam = c.stickman(c.mid, { ...SAM, x: 290, y: FEET, scale: 1.45, expr: 'neutral', facing: 1 });
   c.idle(sam);
   c.textIn(yell, 0.2, 'slam');
   c.tl.to(cust, { bob: -14, duration: 0.12, yoyo: true, repeat: 11, ease: 'sine.inOut' }, c.t0 + 0.2);
@@ -227,8 +227,8 @@ PA.scene(PA.lines(8), { transition: 'fade' }, (c) => {
 PA.scene(PA.lines(9, 10), { transition: 'slide' }, (c) => {
   BD['meeting'](c.bg);
   const trust = c.bigText(c.bg, 'TRUST', { mode: 'free', color: 'sand', x: CX, y: 300, size: 200 });
-  const sam = c.stickman(c.mid, { ...SAM, x: CX, y: FEET, scale: 1.15, expr: 'happy' });
-  const team = [[-150, 230], [1230, 850]].map(([x0, x]) => ({ m: c.stickman(c.mid, { x: x0, y: FEET, scale: 0.95, expr: 'happy', facing: x0 < 0 ? 1 : -1 }), x, x0 }));
+  const sam = c.stickman(c.mid, { ...SAM, x: CX, y: FEET, scale: 1.45, expr: 'happy' });
+  const team = [[-150, 230], [1230, 850]].map(([x0, x]) => ({ m: c.stickman(c.mid, { x: x0, y: FEET, scale: 1.15, expr: 'happy', facing: x0 < 0 ? 1 : -1 }), x, x0 }));
   c.idle(sam);
   c.textIn(trust, 0.2, 'rise');
   team.forEach(({ m, x }, i) => c.walk(m, x, 0.2 + i * 0.15, 1.2));
@@ -238,9 +238,9 @@ PA.scene(PA.lines(9, 10), { transition: 'slide' }, (c) => {
   const q = c.at(9, 'So who');
   c.tl.to(trust, { opacity: 0, duration: 0.3 }, c.t0 + q);
   team.forEach(({ m, x0 }, i) => { pose(c, m, POSES.stand, q, 0.3); c.walk(m, x0 < 0 ? -200 : 1280, q + i * 0.1, 0.9); });
-  const alex = c.stickman(c.mid, { ...ALEX, x: -150, y: FEET, scale: 1.15, expr: 'happy', facing: 1 });
-  c.walk(alex, 310, q, 1.0);
-  c.walk(sam, 770, q, 0.8);
+  const alex = c.stickman(c.mid, { ...ALEX, x: -150, y: FEET, scale: 1.45, expr: 'happy', facing: 1 });
+  c.walk(alex, 290, q, 1.0);
+  c.walk(sam, 790, q, 0.8);
   const sign = R.bubble(c.fg, CX, 300, 'TEAM LEAD', { w: 440, h: 120, size: 64, fill: R.COLORS.CREAM });
   pop(c, sign.g, c.at(9, 'team leader'));
   const qm = c.bigText(c.bg, '?', { mode: 'behind', color: 'cream', x: CX, y: 640, size: 460 });
@@ -251,12 +251,12 @@ PA.scene(PA.lines(9, 10), { transition: 'slide' }, (c) => {
   // "watch the full video on my channel!": the question mark becomes a play button
   const w = c.at(10, 'watch');
   c.tl.to(qm, { scale: 0, opacity: 0, transformOrigin: '50% 50%', duration: 0.3, ease: 'back.in(2)' }, c.t0 + w - 0.3);
-  const play = el('g', { transform: `translate(${CX} 600)` }, c.fg);
-  el('rect', { x: -150, y: -105, width: 300, height: 210, rx: 60, fill: '#E5484D', stroke: PA.STYLE.outline, 'stroke-width': 12, 'paint-order': 'stroke' }, play);
-  el('path', { d: 'M-38 -58 L66 0 L-38 58 Z', fill: '#FFFFFF', 'stroke-linejoin': 'round' }, play);
+  const play = el('g', {}, el('g', { transform: `translate(${CX} 720)` }, c.fg));   // between Alex and Sam
+  el('rect', { x: -120, y: -85, width: 240, height: 170, rx: 50, fill: '#E5484D', stroke: PA.STYLE.outline, 'stroke-width': 12, 'paint-order': 'stroke' }, play);
+  el('path', { d: 'M-30 -46 L54 0 L-30 46 Z', fill: '#FFFFFF', 'stroke-linejoin': 'round' }, play);
   pop(c, play, w);
-  const full = c.bigText(c.fg, 'FULL VIDEO', { mode: 'free', color: 'cream', x: CX, y: 300, size: 140 });
-  const chan = c.bigText(c.fg, 'ON MY CHANNEL', { mode: 'free', color: 'navy', x: CX, y: 460, size: 90, rot: -2 });
+  const full = c.bigText(c.fg, 'FULL VIDEO', { mode: 'free', color: 'cream', x: CX, y: 290, size: 150 });
+  const chan = c.bigText(c.fg, 'ON MY CHANNEL', { mode: 'free', color: 'navy', x: CX, y: 440, size: 95, rot: -2 });
   c.tl.to(sign.g, { opacity: 0, duration: 0.25 }, c.t0 + w - 0.2);
   c.textIn(full, c.at(10, 'full'), 'slam');
   c.textIn(chan, c.at(10, 'channel'), 'pop');
